@@ -97,12 +97,16 @@ All routes are mounted under a global **`/api`** prefix (`app.setGlobalPrefix('a
 
 - **helmet()** default security headers (global).
 - **Global rate limiting:** `ThrottlerModule` (ttl 60s / limit 120) via `CfThrottlerGuard`, which keys
-  on the **real client IP** (`CF-Connecting-IP` header, else `req.ip`). Plus per-route throttles
-  (register 10/min, events 60/min) and the in-memory `LoginThrottleGuard` (10 attempts / 15 min,
-  composite `email|IP` key so an attacker can't lock out a victim). ⚠️ `CF-Connecting-IP` is only
-  trustworthy when the origin is reachable *exclusively* through the tunnel (see
-  `src/common/client-ip.ts`). On a directly-published deployment — such as the LAN-only stack — any
-  caller can set that header and rotate it to walk around the per-IP limits.
+  on the client IP from `src/common/client-ip.ts`. Plus per-route throttles (register 10/min, events
+  60/min) and the in-memory `LoginThrottleGuard` (10 attempts / 15 min, composite `email|IP` key so an
+  attacker can't lock out a victim).
+  - That key is a security boundary: whoever chooses it can rotate it, and both limits — including the
+    one standing in front of a cost-12 bcrypt — stop existing. So `CF-Connecting-IP` is **ignored
+    unless `TRUST_CF_HEADER=true`**, and the default is `req.ip`, which is right behind our own proxy
+    when `TRUST_PROXY` is set and that proxy **replaces** `X-Forwarded-For` instead of appending to it.
+  - Set `TRUST_CF_HEADER=true` **only** if the origin is reachable *exclusively* through Cloudflare.
+    Leaving it off there is not dangerous, but it does bucket every tunnelled user under the
+    connector's single IP, so the global limit would throttle everyone together.
 - **Global `ValidationPipe`** — `whitelist` (strips unknown props) + `transform` + implicit conversion.
 - **Global `MongoExceptionFilter`** — maps Mongo/Mongoose errors to clean HTTP (duplicate key → 409,
   `CastError`/`ValidationError` → 400, unknown → 500); `HttpException`s pass through.
