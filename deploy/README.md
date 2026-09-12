@@ -253,8 +253,11 @@ Never add `/api/admin` to the Cloudflare Tunnel ingress.
 - [ ] Nightly **encrypted** backups, stored **off-box**, with a **tested** restore.
 - [ ] Publish a **privacy policy** (`docs/privacy-policy.md`); `DELETE /api/me` erases account + data (GDPR).
 - [ ] Confirm the residential ISP allows hosting, and content licensing for bundled data/images.
-- [ ] Set a strong `ADMIN_PASSWORD`; the LAN admin dashboard is bound to the LAN only and excluded
-      from the tunnel (basic-auth + CF-header rejection).
+- [ ] Set a strong `ADMIN_PASSWORD` **and** a random `ADMIN_ENTRY_TOKEN`, and have the private
+      listener stamp `X-Barkast-Entry` while every listener strips a client-supplied copy. The same
+      guard now covers the catalog write endpoints. Until the token is set, the admin surface is
+      loopback-only — which inside a container means unreachable, so this is fail-closed, not open.
+- [ ] Make the public site `respond 404` for `/api/admin/*` rather than relying on the guard alone.
 
 ## 10. Alternative host: Windows via WSL2
 

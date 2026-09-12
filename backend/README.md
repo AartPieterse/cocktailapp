@@ -75,20 +75,20 @@ All routes are mounted under a global **`/api`** prefix (`app.setGlobalPrefix('a
 - The **only JWT-protected** routes are `GET /api/auth/me` and everything under `/api/me`. The guard is
   a hand-rolled `JwtAuthGuard` that verifies a `Bearer` access token (signed with the access secret;
   refresh tokens fail here because they use a different secret).
-- The **only admin routes** are `/api/admin/*`, protected by `AdminGuard` — **two independent
-  defenses, both must pass**: (1) any request carrying a Cloudflare `CF-Connecting-IP` header is
-  rejected, and (2) HTTP Basic auth against `ADMIN_USER` / `ADMIN_PASSWORD` (fail-closed if either is
-  unset). **On the current LAN-only stack defense (1) buys nothing** — there is no tunnel, and any
-  caller controls that header (see the spoofability note below). Basic auth is what is actually
-  holding the door. The header check only becomes meaningful once a tunnel is in front and something
-  strips client-supplied `CF-*` headers.
-- **Everything else is public**, including all catalog write endpoints and `GET /api/catalog`. There is
-  **no per-route auth on catalog writes** — the only protection is the network boundary you put the API
-  behind. On the LAN-only deployment ([`../deploy/docker-compose.admin.yml`](../deploy/docker-compose.admin.yml)
-  publishes `8080:3000` on all interfaces, with no Cloudflare Tunnel in front) that means **anyone on
-  the LAN can `POST`/`PATCH`/`DELETE` the catalog**: an unauthenticated `POST /api/ingredients` answers
-  `400` (validation), not `401`. Keep the box on a trusted network, bind the published port to one
-  interface, or put an authenticating reverse proxy in front before exposing it.
+- The **owner-only surface** is `/api/admin/*` **and every catalog write** (`POST`/`PATCH`/`DELETE`
+  on `/api/cocktails` and `/api/ingredients`), all protected by `AdminGuard` — **two independent
+  defenses, both must pass**: (1) the request carries `X-Barkast-Entry` matching `ADMIN_ENTRY_TOKEN`,
+  which only the reverse proxy's **private** listener stamps on and every listener strips from client
+  input; and (2) HTTP Basic auth against `ADMIN_USER` / `ADMIN_PASSWORD`, compared in constant time
+  and fail-closed if either is unset. With no `ADMIN_ENTRY_TOKEN` set the guard admits **loopback
+  only**, which keeps `start:dev` working and denies every proxied deployment until it is configured.
+  - Defense (1) used to be the *absence* of Cloudflare's `CF-Connecting-IP` header. That proved
+    nothing — a client picks its own headers — and it inverts once the app is published behind an
+    edge that sets it, locking the owner out while stopping no one. A negative signal cannot
+    establish where a request came from; only a marker our own infrastructure adds can.
+- **Everything else is public** — all catalog reads, `GET /api/catalog`, and `POST /api/cocktails/makeable`
+  — which is what the app itself uses. Note this is **defense in depth, not the perimeter**: the public
+  site should also 404 `/api/admin/*` at the proxy rather than rely on the guard alone.
 - **Tokens:** access tokens signed with `JWT_SECRET` (default `15m`); refresh tokens signed with
   `JWT_REFRESH_SECRET` (default `30d`) and stored as only a random `jti` + `userId` + `expiresAt`
   (TTL-reaped). Each refresh **rotates** the token (single-use jti); the JWT itself is never stored.

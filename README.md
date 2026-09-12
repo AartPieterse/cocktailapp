@@ -147,8 +147,8 @@ and the API.
 ## REST API (served under `/api`)
 
 The backend mounts everything under a global `/api` prefix. Auth column: **public** (no guard), **JWT**
-(`Authorization: Bearer <accessToken>`), or **admin** (`AdminGuard` = HTTP Basic auth **and** LAN-only
-— any request carrying a Cloudflare `CF-Connecting-IP` header is rejected).
+(`Authorization: Bearer <accessToken>`), or **admin** (`AdminGuard` = HTTP Basic auth **and** a private-entry
+marker that only the reverse proxy's non-public listener adds).
 
 ### Catalog (public)
 
@@ -167,10 +167,13 @@ The backend mounts everything under a global `/api` prefix. Auth column: **publi
 | POST | `/api/cocktails/makeable` | `{ availableIngredientIds, maxMissing? (0–3) }` → makeable + "almost" results (HTTP 200) |
 | GET | `/api/catalog` | Full catalog with a content-hash version (strong ETag; 304 on `If-None-Match`) |
 
-> **Note:** the catalog **write** endpoints (POST/PATCH/DELETE on ingredients & cocktails) and
-> `GET /api/catalog` are **public** — anyone who can reach the API can mutate the catalog. This is
-> acceptable because production is static (the backend isn't publicly reachable); a self-hosted backend
-> should sit behind the Cloudflare tunnel and trusted network only.
+> **Note:** the catalog **write** endpoints (POST/PATCH/DELETE on ingredients & cocktails) are
+> **admin-only** — they carry `AdminGuard`, like `/api/admin/*`. They used to be public, which meant
+> anyone who could reach the API could rewrite what every client renders; harmless only for as long as
+> the API was unreachable. Reads, including `GET /api/catalog`, stay public.
+>
+> Worth knowing before you use them: the catalog's source of truth is `iba-cocktails-seed.json` in git,
+> so a runtime write is overwritten by the next `npm run db:seed` without warning.
 
 ### Accounts, sync & telemetry
 

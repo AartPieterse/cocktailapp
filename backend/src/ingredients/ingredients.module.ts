@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Cocktail, CocktailSchema } from '../cocktails/schemas/cocktail.schema';
+import { AdminGuard } from '../common/admin.guard';
 import { IngredientsController } from './ingredients.controller';
 import { IngredientsService } from './ingredients.service';
 import { Ingredient, IngredientSchema } from './schemas/ingredient.schema';
@@ -14,7 +15,8 @@ import { Ingredient, IngredientSchema } from './schemas/ingredient.schema';
     ]),
   ],
   controllers: [IngredientsController],
-  providers: [IngredientsService],
+  // See CocktailsModule: a route-level guard is instantiated in its own module's injector.
+  providers: [IngredientsService, AdminGuard],
   exports: [IngredientsService],
 })
 export class IngredientsModule {}
