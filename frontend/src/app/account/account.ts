@@ -73,7 +73,7 @@ type Mode = 'login' | 'register';
               {{ mode() === 'login' ? 'Inloggen' : 'Account aanmaken' }}
             </button>
           </form>
-          <button class="switch" type="button" (click)="toggleMode()">
+          <button class="switch hit" type="button" (click)="toggleMode()">
             {{
               mode() === 'login'
                 ? 'Nog geen account? Maak er een aan'

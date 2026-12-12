@@ -13,6 +13,7 @@ import { catchError, of } from 'rxjs';
 import { LanguageService } from '../core/language.service';
 import { CocktailService } from '../services/cocktail.service';
 import { CocktailCard } from '../cocktails/cocktail-card/cocktail-card';
+import { BackLink } from '../shared/back-link/back-link';
 
 /**
  * One family: what the shape is, the ratio it runs on, and every recipe in the catalog that is
@@ -21,11 +22,11 @@ import { CocktailCard } from '../cocktails/cocktail-card/cocktail-card';
  */
 @Component({
   selector: 'app-family-page',
-  imports: [RouterLink, CocktailCard],
+  imports: [RouterLink, BackLink, CocktailCard],
   template: `
     @if (key()) {
       <div class="page">
-        <a class="crumb" routerLink="/families">&larr; {{ lang.t().family.allFamilies }}</a>
+        <a appBackLink routerLink="/families">{{ lang.t().family.allFamilies }}</a>
 
         <header class="hero">
           <p class="eyebrow">{{ lang.t().family.eyebrow }}</p>
@@ -54,7 +55,7 @@ import { CocktailCard } from '../cocktails/cocktail-card/cocktail-card';
       <div class="page notfound">
         <p class="eyebrow">404</p>
         <h1>{{ lang.t().family.notFound }}</h1>
-        <a class="crumb" routerLink="/families">{{ lang.t().family.allFamilies }}</a>
+        <a appBackLink routerLink="/families">{{ lang.t().family.allFamilies }}</a>
       </div>
     }
   `,
@@ -62,18 +63,11 @@ import { CocktailCard } from '../cocktails/cocktail-card/cocktail-card';
     .page {
       max-width: 900px;
       margin: 0 auto;
-      padding: 28px 0 56px;
+      padding: 16px 0 56px;
       animation: rise 0.45s ease both;
     }
-    .crumb {
-      font: 600 0.875rem var(--font-body);
-      color: var(--muted);
-    }
-    .crumb:hover {
-      color: var(--accent);
-    }
     .hero {
-      margin-top: 16px;
+      margin-top: 4px;
       padding-bottom: 26px;
       border-bottom: 2px solid var(--ink);
     }
@@ -110,15 +104,20 @@ import { CocktailCard } from '../cocktails/cocktail-card/cocktail-card';
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
     }
+    /* Each link a full 44px line, so wrapped rows touch but never overlap. */
     .others {
       margin-top: 34px;
-      padding-top: 20px;
+      padding-top: 8px;
       border-top: 1px solid var(--hairline);
       display: flex;
-      gap: 20px;
+      gap: 0 20px;
       flex-wrap: wrap;
     }
     .others a {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
       font: 600 0.875rem var(--font-body);
       color: var(--accent);
       text-decoration: underline;

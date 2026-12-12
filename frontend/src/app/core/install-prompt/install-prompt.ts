@@ -94,12 +94,12 @@ import { PwaService } from '../pwa.service';
     }
     .close {
       position: absolute;
-      top: 14px;
-      right: 12px;
+      top: 11px;
+      right: 9px;
       display: grid;
       place-items: center;
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
       border: none;
       border-radius: 999px;
       background: none;

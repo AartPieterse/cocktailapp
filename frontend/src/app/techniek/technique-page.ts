@@ -8,6 +8,7 @@ import { LanguageService } from '../core/language.service';
 import { CocktailService } from '../services/cocktail.service';
 import { IngredientService } from '../services/ingredient.service';
 import { CocktailCard } from '../cocktails/cocktail-card/cocktail-card';
+import { BackLink } from '../shared/back-link/back-link';
 import { IngredientGlyph } from '../shared/ingredient-glyph/ingredient-glyph';
 import { TECHNIQUES, techniqueById } from './techniques';
 
@@ -21,11 +22,11 @@ import { TECHNIQUES, techniqueById } from './techniques';
  */
 @Component({
   selector: 'app-technique-page',
-  imports: [RouterLink, MatIconModule, CocktailCard, IngredientGlyph],
+  imports: [RouterLink, MatIconModule, BackLink, CocktailCard, IngredientGlyph],
   template: `
     @if (lesson(); as l) {
       <div class="page">
-        <a class="crumb" routerLink="/techniek">&larr; {{ lang.t().nav.technique }}</a>
+        <a appBackLink routerLink="/techniek">{{ lang.t().nav.technique }}</a>
 
         <header class="hero">
           <span class="mark" aria-hidden="true">
@@ -79,8 +80,9 @@ import { TECHNIQUES, techniqueById } from './techniques';
           <p>{{ l.tell }}</p>
         </section>
 
-        <!-- Same card as the lesson list: one hairline all round, ink headings, the kit as the same
-             chips Mijn bar uses. The time is a fact about the drill, so it reads as one, not as a button. -->
+        <!-- Same card as the lesson list: one hairline all round, ink headings. The kit is a list of
+             plain tags, not the bar's toggle chips: nothing here can be ticked. The time is a fact
+             about the drill, so it reads as one, not as a button. -->
         <section class="drill">
           <div class="drill-head">
             <h2>{{ lang.t().technique.practise }}</h2>
@@ -96,8 +98,8 @@ import { TECHNIQUES, techniqueById } from './techniques';
             <div class="kit-label">{{ lang.t().technique.youNeed }}</div>
             <ul class="kit">
               @for (id of l.drill.kit; track id) {
-                <li class="kit-chip">
-                  <span class="g"><app-ingredient-glyph [ingId]="id" [cat]="catOf(id)" /></span>
+                <li class="kit-tag">
+                  <span class="g" aria-hidden="true"><app-ingredient-glyph [ingId]="id" [cat]="catOf(id)" /></span>
                   {{ nameOf(id) }}
                 </li>
               }
@@ -126,7 +128,7 @@ import { TECHNIQUES, techniqueById } from './techniques';
       <div class="page notfound">
         <p class="eyebrow">404</p>
         <h1>{{ lang.t().technique.notFound }}</h1>
-        <a class="crumb" routerLink="/techniek">{{ lang.t().technique.allLessons }}</a>
+        <a appBackLink routerLink="/techniek">{{ lang.t().technique.allLessons }}</a>
       </div>
     }
   `,
@@ -134,21 +136,14 @@ import { TECHNIQUES, techniqueById } from './techniques';
     .page {
       max-width: 820px;
       margin: 0 auto;
-      padding: 28px 0 56px;
+      padding: 16px 0 56px;
       animation: rise 0.45s ease both;
-    }
-    .crumb {
-      font: 600 0.875rem var(--font-body);
-      color: var(--muted);
-    }
-    .crumb:hover {
-      color: var(--accent);
     }
     .hero {
       display: flex;
       align-items: center;
       gap: 26px;
-      margin-top: 16px;
+      margin-top: 4px;
       padding-bottom: 26px;
       border-bottom: 2px solid var(--ink);
     }
@@ -278,22 +273,22 @@ import { TECHNIQUES, techniqueById } from './techniques';
       margin: 0;
       padding: 0;
     }
-    /* The chip Mijn bar uses, minus the button: here it only names what to fetch. */
-    .kit-chip {
+    /* A static tag, not the bar's toggle chip: no outline, no pill, no hover. It only names what
+       to fetch, so nothing about it should invite a tap. */
+    .kit-tag {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 16px 6px 7px;
-      border-radius: var(--radius-pill);
-      border: 1.6px solid var(--hairline);
-      background: var(--bg);
+      gap: 6px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 8px;
+      background: var(--surface-2);
       color: var(--ink);
-      font: 600 0.844rem var(--font-body);
-      line-height: 1;
+      font: 500 0.813rem var(--font-body);
+      line-height: 1.2;
     }
-    .kit-chip .g {
-      width: 23px;
-      height: 23px;
+    .kit-tag .g {
+      width: 20px;
+      height: 20px;
       flex: none;
       display: block;
     }
@@ -309,15 +304,20 @@ import { TECHNIQUES, techniqueById } from './techniques';
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
     }
+    /* Each link a full 44px line, so wrapped rows touch but never overlap. */
     .others {
       margin-top: 34px;
-      padding-top: 20px;
+      padding-top: 8px;
       border-top: 1px solid var(--hairline);
       display: flex;
-      gap: 20px;
+      gap: 0 20px;
       flex-wrap: wrap;
     }
     .others a {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
       font: 600 0.875rem var(--font-body);
       color: var(--accent);
       text-decoration: underline;

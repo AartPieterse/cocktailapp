@@ -33,6 +33,7 @@ import { filter, startWith, switchMap, tap } from 'rxjs';
 import { LanguageService } from '../../core/language.service';
 import { IngredientService } from '../../services/ingredient.service';
 import { CocktailService } from '../../services/cocktail.service';
+import { BackLink } from '../../shared/back-link/back-link';
 
 type IngredientChoice = string | Ingredient;
 
@@ -49,9 +50,10 @@ type IngredientChoice = string | Ingredient;
     MatChipsModule,
     MatCheckboxModule,
     MatIconModule,
+    BackLink,
   ],
   template: `
-    <a class="back" routerLink="/cocktails"><mat-icon>arrow_back</mat-icon> {{ lang.t().form.backToCocktails }}</a>
+    <a appBackLink routerLink="/cocktails">{{ lang.t().form.backToCocktails }}</a>
     <h1>{{ editingId() ? lang.t().form.editTitle : lang.t().form.newTitle }}</h1>
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form">
@@ -206,17 +208,6 @@ type IngredientChoice = string | Ingredient;
     </form>
   `,
   styles: `
-    .back {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      color: var(--muted);
-      font-size: var(--step--1);
-      margin-bottom: var(--sp-3);
-    }
-    .back:hover {
-      color: var(--accent);
-    }
     .form {
       max-width: 760px;
     }
