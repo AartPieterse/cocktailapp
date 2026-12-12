@@ -153,9 +153,16 @@ import { environment } from '../../../environments/environment';
                 <span>{{ lang.t().detail.haveAll }}</span>
               </div>
             } @else {
-              <div class="banner miss">
+              <!-- One missing: the banner only says which; the button to add it is on its own
+                   line below, next to the name and amount, as it is for every missing line. Two
+                   or more: the banner also adds them all in one go, which no line can do. -->
+              <div class="banner miss" [class.with-action]="missingCount() > 1">
                 <span>{{ lang.t().detail.youStillMiss(missingNames()) }}</span>
-                <button class="add-btn" (click)="addAllMissing()">{{ lang.t().detail.addToBar }}</button>
+                @if (missingCount() > 1) {
+                  <button class="add-btn" type="button" (click)="addAllMissing()">
+                    {{ lang.t().detail.addToBar }}
+                  </button>
+                }
               </div>
             }
 
@@ -427,13 +434,17 @@ import { environment } from '../../../environments/environment';
       height: 20px;
       color: var(--ok);
     }
+    /* Text only it is as tall as the "ok" banner; with its button it hugs the button instead. */
     .banner.miss {
       justify-content: space-between;
       gap: 16px;
-      padding: 8px 8px 8px 16px;
+      padding: 12px 16px;
       background: var(--warn-soft);
       border-color: color-mix(in srgb, var(--warn) 30%, transparent);
       color: var(--warn);
+    }
+    .banner.miss.with-action {
+      padding: 8px 8px 8px 16px;
     }
     .family {
       display: flex;
@@ -730,7 +741,7 @@ import { environment } from '../../../environments/environment';
     }
     @media (max-width: 520px) {
       /* Let the "je mist nog…" banner + its button stack instead of overflowing. */
-      .banner.miss {
+      .banner.miss.with-action {
         display: flex;
         flex-direction: column;
         align-items: stretch;
@@ -911,6 +922,7 @@ export class CocktailDetail {
     return c ? missingLines(c, this.cabinet.ids(), this.ingredients()) : [];
   });
   readonly makeable = computed(() => this.missing().length === 0);
+  readonly missingCount = computed(() => this.missing().length);
   readonly missingNames = computed(() =>
     this.missing()
       .map((i) => i.call ?? i.name)
