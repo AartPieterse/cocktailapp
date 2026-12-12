@@ -6,9 +6,10 @@
 # trusted VLAN, or change the mapping to a specific LAN IP. UFW does not filter it (Docker's DNAT
 # runs first); only the router's port forwards keep it off the internet.
 #
-# The admin routes require basic-auth (ADMIN_USER/ADMIN_PASSWORD, fail-closed). Their guard's second
-# check — rejecting Cloudflare's CF-Connecting-IP header — proves nothing now that there is no tunnel,
-# and is due to become a source-address check (docs/plans/public-access.md §2).
+# The admin routes require basic-auth (ADMIN_USER/ADMIN_PASSWORD, fail-closed) AND an X-Barkast-Entry
+# header equal to ADMIN_ENTRY_TOKEN (backend/src/common/admin.guard.ts). This overlay maps the port
+# straight onto the API, so nothing adds that header and the guard refuses every request; it needs a
+# private proxy listener in front (see deploy/README.md §8).
 #
 # Usage (deploy.sh rolls out without this overlay, so a deploy closes :8080 again):
 #   docker compose -f docker-compose.yml -f docker-compose.lan.yml -f docker-compose.admin.yml up -d

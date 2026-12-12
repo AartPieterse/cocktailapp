@@ -6,12 +6,13 @@ import {
   Substitution,
 } from './cocktail';
 import { Ingredient } from './ingredient';
+import { addMadeFrom } from './stock';
 
 /**
  * The fields of a base that say what else it can stand in for, plus its display name (which a
  * {@link Substitution} carries so a card can say "met jenever" without another lookup).
  */
-export type SubstitutionGraph = Pick<Ingredient, 'id' | 'parentId' | 'substitutes'> &
+export type SubstitutionGraph = Pick<Ingredient, 'id' | 'parentId' | 'substitutes' | 'madeFrom'> &
   Partial<Pick<Ingredient, 'name'>>;
 
 /**
@@ -26,12 +27,18 @@ export type SubstitutionGraph = Pick<Ingredient, 'id' | 'parentId' | 'substitute
  * A covered id is never expanded again. Expanding the expansion is how white rum used to reach
  * spiced rum (white → dark → dark's child) and cognac reached vieux (cognac → brandy → its other
  * child): neither is a swap anyone authored. Unknown ids cover only themselves.
+ *
+ * Before any of that, a stock item brings every ingredient made from it (`coffee` → `espresso`, see
+ * `stock.ts`): owning coffee IS owning espresso, so espresso counts as an own id and names no
+ * substitute. One way only; owning espresso does not imply coffee.
  */
 export function cabinetCoverage(
   ownIngredientIds: Iterable<string>,
   ingredients: SubstitutionGraph[],
 ): Map<string, string[]> {
-  const own = [...new Set(ownIngredientIds)];
+  const owned = new Set(ownIngredientIds);
+  addMadeFrom(owned, ingredients);
+  const own = [...owned];
   const byId = new Map(ingredients.map((i) => [i.id, i]));
   const children = new Map<string, string[]>();
   for (const ing of ingredients) {
@@ -84,8 +91,9 @@ interface Bar {
 }
 
 function toBar(ownIngredientIds: Iterable<string>, ingredients?: SubstitutionGraph[]): Bar {
-  const own =
-    ownIngredientIds instanceof Set ? (ownIngredientIds as Set<string>) : new Set(ownIngredientIds);
+  const own = new Set(ownIngredientIds);
+  // What a stock item is made from is the user's own, not a substitute (see cabinetCoverage).
+  if (ingredients) addMadeFrom(own, ingredients);
   return { own, coverage: ingredients ? cabinetCoverage(own, ingredients) : null };
 }
 

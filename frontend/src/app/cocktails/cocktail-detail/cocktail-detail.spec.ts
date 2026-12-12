@@ -25,7 +25,7 @@ const SCREWDRIVER = {
   servings: 1,
   ingredients: [
     { ingredientId: 'vodka', name: 'Vodka', amount: 4.5, unit: 'cl' },
-    { ingredientId: 'orange', name: 'Orange', amount: 0.5, unit: 'slice', role: 'garnish' },
+    { ingredientId: 'orange', name: 'Orange', amount: 0.5, unit: 'slice' },
   ],
 } as unknown as Cocktail;
 

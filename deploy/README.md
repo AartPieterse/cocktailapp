@@ -250,9 +250,11 @@ request execute code on your hardware. Polling is the cheap, boring answer.
 ## 8. LAN admin dashboard (analytics + operational metrics)
 The API serves a small owner-only dashboard at **`/api/admin/dashboard`** (JSON at
 `/api/admin/metrics`) showing anonymous aggregate product stats and in-process operational metrics
-(requests / errors / latency / uptime). It is protected two ways: **basic-auth**
-(`ADMIN_USER`/`ADMIN_PASSWORD`, fail-closed) **and** a guard in `analytics/admin.guard.ts` that
-rejects any request carrying a `CF-Connecting-IP` header.
+(requests / errors / latency / uptime). It is protected two ways, both required: **basic-auth**
+(`ADMIN_USER`/`ADMIN_PASSWORD`, fail-closed) **and** a private-entry marker. `AdminGuard`
+(`backend/src/common/admin.guard.ts`) admits only requests whose `X-Barkast-Entry` header equals
+`ADMIN_ENTRY_TOKEN`; with no token set it admits loopback only. The same guard covers the catalog
+write endpoints.
 
 **It is unreachable as the stack runs today** — the API publishes no host port and Caddy does not
 proxy `/api`. To open it on the LAN, add the admin overlay:
@@ -261,9 +263,10 @@ cd deploy
 docker compose -f docker-compose.yml -f docker-compose.lan.yml -f docker-compose.admin.yml up -d
 #   http://<box-lan-ip>:8080/api/admin/dashboard
 ```
-> That guard no longer proves anything. With no Cloudflare in the path the header never arrives, so
-> the check always passes and basic-auth is the only thing left. Replace it with a source-address
-> check before the box faces the internet — [`../docs/plans/public-access.md`](../docs/plans/public-access.md) §2.
+> The overlay maps the port straight onto the API, so nothing adds `X-Barkast-Entry` and the guard
+> refuses every request: the peer is Docker's gateway, not loopback. Opening the dashboard needs a
+> private listener that strips a client-supplied copy of the header and adds the token; the doc
+> comment in `admin.guard.ts` has a Caddyfile for it.
 
 ## 9. Hardening checklist (before storing anyone's PII)
 Done on this box:
@@ -277,7 +280,11 @@ Done on this box:
 
 Still open:
 - [ ] Get the backups **off-box** on a schedule (§6) — the pull is manual and lagging.
-- [ ] Replace the `admin.guard.ts` header check with a source-address check (§8).
+- [ ] Set a random `ADMIN_ENTRY_TOKEN` and put the private listener from §8 in front of the admin
+      overlay. Until then the dashboard and the catalog writes answer loopback only, which inside a
+      container means nobody: closed, not open.
+- [ ] If the public site ever proxies `/api`, make it `respond 404` for `/api/admin/*` rather than
+      relying on the guard alone.
 - [ ] `CORS_ORIGIN` is still `http://localhost:4200`, not a real web origin.
 - [ ] Link `/privacy` from the app — nothing in `frontend/src` points at it.
 - [ ] Keep images fresh: `docker compose pull --ignore-buildable` refreshes `mongo:7`. The api and

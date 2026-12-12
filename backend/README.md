@@ -75,21 +75,20 @@ All routes are mounted under a global **`/api`** prefix (`app.setGlobalPrefix('a
 - The **only JWT-protected** routes are `GET /api/auth/me` and everything under `/api/me`. The guard is
   a hand-rolled `JwtAuthGuard` that verifies a `Bearer` access token (signed with the access secret;
   refresh tokens fail here because they use a different secret).
-- The **only admin routes** are `/api/admin/*`, protected by `AdminGuard` — **two independent
-  defenses, both must pass**: (1) any request carrying a Cloudflare `CF-Connecting-IP` header is
-  rejected, and (2) HTTP Basic auth against `ADMIN_USER` / `ADMIN_PASSWORD` (fail-closed if either is
-  unset). **Defense (1) buys nothing** — there is no Cloudflare in the path, so that
-  header never arrives and the check always passes, while any caller can still set it (see the
-  spoofability note below). Basic auth is what is actually holding the door. It needs replacing with
-  a source-address check before the box faces the internet.
-- **Everything else is public**, including all catalog write endpoints and `GET /api/catalog`. There is
-  **no per-route auth on catalog writes** — the only protection is the network boundary you put the API
-  behind. On the box in service that boundary holds by omission: the API publishes no host port and
-  the Caddy in front of it does not proxy `/api`, so nothing off the container network can reach these
-  routes. Anything that changes that — the admin overlay's `8080:3000`, or an `/api` proxy — puts
-  **unauthenticated `POST`/`PATCH`/`DELETE` on the catalog** within reach of whoever can see it: an
-  unauthenticated `POST /api/ingredients` answers `400` (validation), not `401`. Guard the writes
-  before proxying `/api`.
+- The **owner-only surface** is `/api/admin/*` **and every catalog write** (`POST`/`PATCH`/`DELETE`
+  on `/api/cocktails` and `/api/ingredients`), all protected by `AdminGuard` — **two independent
+  defenses, both must pass**: (1) the request carries `X-Barkast-Entry` matching `ADMIN_ENTRY_TOKEN`,
+  which only the reverse proxy's **private** listener stamps on and every listener strips from client
+  input; and (2) HTTP Basic auth against `ADMIN_USER` / `ADMIN_PASSWORD`, compared in constant time
+  and fail-closed if either is unset. With no `ADMIN_ENTRY_TOKEN` set the guard admits **loopback
+  only**, which keeps `start:dev` working and denies every proxied deployment until it is configured.
+  - Defense (1) used to be the *absence* of Cloudflare's `CF-Connecting-IP` header. That proved
+    nothing — a client picks its own headers — and it inverts once the app is published behind an
+    edge that sets it, locking the owner out while stopping no one. A negative signal cannot
+    establish where a request came from; only a marker our own infrastructure adds can.
+- **Everything else is public** — all catalog reads, `GET /api/catalog`, and `POST /api/cocktails/makeable`
+  — which is what the app itself uses. Note this is **defense in depth, not the perimeter**: the public
+  site should also 404 `/api/admin/*` at the proxy rather than rely on the guard alone.
 - **Tokens:** access tokens signed with `JWT_SECRET` (default `15m`); refresh tokens signed with
   `JWT_REFRESH_SECRET` (default `30d`) and stored as only a random `jti` + `userId` + `expiresAt`
   (TTL-reaped). Each refresh **rotates** the token (single-use jti); the JWT itself is never stored.
@@ -98,12 +97,16 @@ All routes are mounted under a global **`/api`** prefix (`app.setGlobalPrefix('a
 
 - **helmet()** default security headers (global).
 - **Global rate limiting:** `ThrottlerModule` (ttl 60s / limit 120) via `CfThrottlerGuard`, which keys
-  on the **real client IP** (`CF-Connecting-IP` header, else `req.ip`). Plus per-route throttles
-  (register 10/min, events 60/min) and the in-memory `LoginThrottleGuard` (10 attempts / 15 min,
-  composite `email|IP` key so an attacker can't lock out a victim). ⚠️ `CF-Connecting-IP` is trusted
-  unconditionally (see `src/common/client-ip.ts`), and nothing in front of the API strips it, so any
-  caller can set that header and rotate it to walk around the per-IP limits. Fix this before the API
-  is reachable from anywhere but the LAN.
+  on the client IP from `src/common/client-ip.ts`. Plus per-route throttles (register 10/min, events
+  60/min) and the in-memory `LoginThrottleGuard` (10 attempts / 15 min, composite `email|IP` key so an
+  attacker can't lock out a victim).
+  - That key is a security boundary: whoever chooses it can rotate it, and both limits — including the
+    one standing in front of a cost-12 bcrypt — stop existing. So `CF-Connecting-IP` is **ignored
+    unless `TRUST_CF_HEADER=true`**, and the default is `req.ip`, which is right behind our own proxy
+    when `TRUST_PROXY` is set and that proxy **replaces** `X-Forwarded-For` instead of appending to it.
+  - Set `TRUST_CF_HEADER=true` **only** if the origin is reachable *exclusively* through Cloudflare.
+    Leaving it off there is not dangerous, but it does bucket every tunnelled user under the
+    connector's single IP, so the global limit would throttle everyone together.
 - **Global `ValidationPipe`** — `whitelist` (strips unknown props) + `transform` + implicit conversion.
 - **Global `MongoExceptionFilter`** — maps Mongo/Mongoose errors to clean HTTP (duplicate key → 409,
   `CastError`/`ValidationError` → 400, unknown → 500); `HttpException`s pass through.

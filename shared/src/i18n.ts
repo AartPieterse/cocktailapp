@@ -173,6 +173,9 @@ export interface UiStrings {
     staplesHint: string;
     spiritsTitle: string;
     spiritsHint: string;
+    /** The garnish pane: last, and the only step whose ticks never change what you can make. */
+    garnishTitle: string;
+    garnishHint: string;
     searchPlaceholder: string;
     searchResults: string;
     searchEmpty: string;
@@ -326,6 +329,8 @@ export interface UiStrings {
     cancel: string;
     loading: string;
     stapleTag: string;
+    /** On an ingredient with no tile of its own: the stock item you tick for it instead. */
+    madeFromTag: (stockItem: string) => string;
     edit: string;
     delete: string;
     empty: string;
@@ -591,6 +596,8 @@ const nl: UiStrings = {
     staplesHint: 'Suiker, siroop, bruiswater… vink aan wat klopt. We hebben alvast wat aangevinkt.',
     spiritsTitle: 'Welke sterke drank staat er?',
     spiritsHint: 'Begin hier: daarna vragen we alleen nog naar wat bij je sterke drank past.',
+    garnishTitle: 'En voor de garnering?',
+    garnishHint: 'Nooit nodig om een drankje te maken, wel leuk om te weten wat je in huis hebt.',
     searchPlaceholder: 'Zoek een ingrediënt…',
     searchResults: 'Zoekresultaten',
     searchEmpty: 'Niets gevonden.',
@@ -731,6 +738,7 @@ const nl: UiStrings = {
     cancel: 'Annuleren',
     loading: 'Laden…',
     stapleTag: 'basis',
+    madeFromTag: (stockItem) => `in je bar via ${stockItem}`,
     edit: 'bewerk',
     delete: 'verwijder',
     empty: 'Nog geen ingrediënten. Voeg je eerste hierboven toe.',
@@ -973,6 +981,8 @@ const en: UiStrings = {
     staplesHint: "Sugar, syrup, soda water… tick what's right. We've pre-checked a few.",
     spiritsTitle: 'Which spirits do you have?',
     spiritsHint: 'Start here: after this we only ask about what goes with your spirits.',
+    garnishTitle: 'And for the garnish?',
+    garnishHint: "Never needed to make a drink, but good to know what's in the house.",
     searchPlaceholder: 'Search an ingredient…',
     searchResults: 'Search results',
     searchEmpty: 'Nothing found.',
@@ -1112,6 +1122,7 @@ const en: UiStrings = {
     cancel: 'Cancel',
     loading: 'Loading…',
     stapleTag: 'staple',
+    madeFromTag: (stockItem) => `in your bar via ${stockItem}`,
     edit: 'edit',
     delete: 'delete',
     empty: 'No ingredients yet. Add your first one above.',

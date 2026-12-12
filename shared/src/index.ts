@@ -10,6 +10,7 @@ export * from './difficulty';
 export * from './ingredient';
 export * from './cocktail';
 export * from './makeable';
+export * from './stock';
 export * from './catalog';
 export * from './auth';
 export * from './analytics';

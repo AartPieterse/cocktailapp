@@ -2,6 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import {
   CATEGORY_LABELS_PLURAL,
   CATEGORY_ORDER,
+  isStockItem,
+  madeFromIndex,
   type Ingredient,
   type IngredientCategory,
 } from '@cocktailapp/shared';
@@ -60,6 +62,9 @@ interface Group {
                   (click)="cabinet.toggle(it.id)"
                 >
                   {{ it.name }}
+                  @if (covers().get(it.id); as also) {
+                    <span class="covers">+ {{ also }}</span>
+                  }
                 </button>
               }
             </div>
@@ -158,6 +163,11 @@ interface Group {
       gap: 9px;
       margin-top: 14px;
     }
+    /* What the chip also covers (Koffie + espresso): there, but quieter than the name itself. */
+    .covers {
+      font-weight: 500;
+      opacity: 0.75;
+    }
     @media (max-width: 760px) {
       /* On a phone the tally drops under the title, so it lines up with the title, not the edge. */
       .tally {
@@ -175,8 +185,18 @@ export class Cabinet {
   protected readonly lang = inject(LanguageService);
   protected readonly store = inject(MakeableStore);
 
+  /** Per stock item, the names of what ticking it also covers ("Espresso" under Koffie). */
+  readonly covers = computed(() => {
+    const labels = new Map<string, string>();
+    for (const [id, made] of madeFromIndex(this.store.ingredients())) {
+      labels.set(id, made.map((i) => i.name).join(', '));
+    }
+    return labels;
+  });
+
   readonly groups = computed<Group[]>(() => {
-    const list = this.store.ingredients();
+    // One chip per stock item: an ingredient made from another is ticked through that one.
+    const list = this.store.ingredients().filter(isStockItem);
     const labels = CATEGORY_LABELS_PLURAL[this.lang.locale()];
     const byCat = new Map<IngredientCategory, Ingredient[]>();
     for (const ing of list) {

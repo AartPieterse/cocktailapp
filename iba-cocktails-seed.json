@@ -973,7 +973,10 @@
     {
       "id": "pepper",
       "name": "Pepper",
-      "category": "seasoning"
+      "category": "seasoning",
+      "aliases": [
+        "Black Pepper"
+      ]
     },
     {
       "id": "celery-salt",
@@ -1003,7 +1006,7 @@
     {
       "id": "mint",
       "name": "Mint",
-      "category": "garnish",
+      "category": "produce",
       "aliases": [
         "Fresh Mint Sprigs",
         "Mint Leaves",
@@ -1013,7 +1016,7 @@
     {
       "id": "ginger",
       "name": "Ginger",
-      "category": "garnish",
+      "category": "produce",
       "aliases": [
         "Fresh Ginger",
         "quarter size Sliced Fresh Ginger"
@@ -1022,7 +1025,7 @@
     {
       "id": "chili-pepper",
       "name": "Chili Pepper",
-      "category": "garnish",
+      "category": "produce",
       "aliases": [
         "Red Chili Pepper",
         "thin Slices Red Chili Pepper"
@@ -1065,9 +1068,7 @@
       "id": "espresso",
       "name": "Espresso",
       "category": "other",
-      "substitutes": [
-        "coffee"
-      ],
+      "madeFrom": "coffee",
       "aliases": [
         "Strong Espresso"
       ]
@@ -1126,7 +1127,10 @@
     {
       "id": "passion-fruit-puree",
       "name": "Passion Fruit Purée",
-      "category": "juice"
+      "category": "juice",
+      "aliases": [
+        "Passion Fruit Juice"
+      ]
     },
     {
       "id": "sherry",
@@ -1143,7 +1147,7 @@
     {
       "id": "basil",
       "name": "Basil",
-      "category": "garnish",
+      "category": "produce",
       "aliases": [
         "Italian Basil"
       ]
@@ -1151,7 +1155,7 @@
     {
       "id": "pineapple",
       "name": "Pineapple",
-      "category": "garnish",
+      "category": "produce",
       "aliases": [
         "Pineapple Chunks"
       ]
@@ -1159,7 +1163,7 @@
     {
       "id": "orange",
       "name": "Orange",
-      "category": "garnish",
+      "category": "produce",
       "substitutes": [
         "orange-juice"
       ]
@@ -1167,7 +1171,7 @@
     {
       "id": "lemon",
       "name": "Lemon",
-      "category": "garnish",
+      "category": "produce",
       "substitutes": [
         "lemon-juice"
       ]
@@ -1194,11 +1198,6 @@
       "category": "other"
     },
     {
-      "id": "passion-fruit-juice",
-      "name": "Passion fruit juice",
-      "category": "juice"
-    },
-    {
       "id": "cinnamon",
       "name": "Cinnamon",
       "category": "seasoning",
@@ -1222,11 +1221,6 @@
       "isStaple": true
     },
     {
-      "id": "black-pepper",
-      "name": "Black pepper",
-      "category": "seasoning"
-    },
-    {
       "id": "nutmeg",
       "name": "Nutmeg",
       "category": "seasoning",
@@ -1241,6 +1235,46 @@
         "Indian Tonic",
         "Schweppes Tonic",
         "Tonic"
+      ]
+    },
+    {
+      "id": "lime",
+      "name": "Lime",
+      "category": "produce"
+    },
+    {
+      "id": "grapefruit",
+      "name": "Grapefruit",
+      "category": "produce"
+    },
+    {
+      "id": "passion-fruit",
+      "name": "Passion Fruit",
+      "category": "produce"
+    },
+    {
+      "id": "berries",
+      "name": "Fresh Berries",
+      "category": "produce",
+      "aliases": [
+        "Blackberries",
+        "Raspberries"
+      ]
+    },
+    {
+      "id": "celery",
+      "name": "Celery",
+      "category": "produce",
+      "aliases": [
+        "Celery Stick"
+      ]
+    },
+    {
+      "id": "olive",
+      "name": "Olive",
+      "category": "garnish",
+      "aliases": [
+        "Green Olive"
       ]
     }
   ],
@@ -1278,6 +1312,11 @@
           "name": "Water",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -1323,6 +1362,11 @@
           "call": "Fresh Cream",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "name": "Nutmeg",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "description": "Dessert in a coupe: cream and cacao rounded off by brandy, with grated nutmeg doing more work than it looks.",
@@ -1360,6 +1404,16 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "splash"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "baseSpirit": "other",
@@ -1473,6 +1527,11 @@
           "name": "Water",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "collins",
@@ -1521,6 +1580,12 @@
           "name": "Crème de Violette",
           "amount": 1,
           "unit": "barspoon"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "description": "Maraschino and violet turn a gin sour pale blue-grey. Restraint matters: a heavy hand on the violette makes it taste of soap.",
@@ -1606,6 +1671,15 @@
           "name": "Fresh Orange Juice",
           "amount": 22.5,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish",
+          "alternatives": [
+            "Orange"
+          ]
         }
       ],
       "alcoholFreeCounterpart": "Honey and Lemon",
@@ -1784,6 +1858,17 @@
           "unit": "dash",
           "optional": true,
           "role": "seasoning"
+        },
+        {
+          "name": "Celery",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Virgin Mary",
@@ -1827,6 +1912,17 @@
           "call": "Sweet Red Vermouth",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "description": "A Negroni that swaps gin for whiskey. Warmer, rounder, and better suited to a cold evening than the original.",
@@ -1867,6 +1963,18 @@
           "name": "Crème de Mûre",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "name": "Fresh Berries",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "description": "A gin sour with blackberry liqueur trailed through it after building, so the drink bleeds red from the bottom up.",
@@ -1919,6 +2027,19 @@
           "call": "Aromatic Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish",
+          "alternatives": [
+            "Lemon"
+          ]
+        },
+        {
+          "name": "Sugar",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "description": "The ancestor of the Sidecar, and the drink that introduced the sugared rim. The lemon peel lines the whole glass.",
@@ -2013,6 +2134,11 @@
           "name": "Water",
           "amount": 50,
           "unit": "ml"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Cuban, and older than the Daiquiri. Honey and lime over aguardiente, cut with water rather than shaken.",
@@ -2088,6 +2214,11 @@
           "name": "Campari",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A drier Negroni: dry vermouth instead of sweet. Sharper and more bitter, with none of the original's roundness.",
@@ -2129,6 +2260,16 @@
           "name": "Orange Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A pre-Prohibition gin sour, dry and slightly nutty from the maraschino, with orange bitters lifting the finish.",
@@ -2165,6 +2306,11 @@
           "name": "Water",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -2220,6 +2366,16 @@
           "call": "Sugar Cube",
           "amount": 1,
           "unit": "piece"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A sugar cube soaked in bitters, dropped into champagne. It keeps releasing bubbles from the bottom the whole way down.",
@@ -2262,6 +2418,16 @@
           "name": "Falernum",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "name": "Mint",
+          "unit": "sprig",
+          "role": "garnish"
+        },
+        {
+          "name": "Nutmeg",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Pineapple Swizzle",
@@ -2296,6 +2462,11 @@
           "name": "Honey Syrup",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "mug",
@@ -2343,6 +2514,11 @@
           "amount": 3,
           "unit": "drop",
           "optional": true
+        },
+        {
+          "name": "Fresh Berries",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Raspberry Sour",
@@ -2390,6 +2566,11 @@
           "name": "Absinthe",
           "amount": 1,
           "unit": "dash"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A morning-after drink from the 1930s, and genuinely bracing. The absinthe is a rinse, not a measure.",
@@ -2445,6 +2626,11 @@
           "name": "Cranberry Juice",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Tarter than its reputation. The cranberry is there for colour and edge, not sweetness. This is a citrus drink.",
@@ -2477,6 +2663,11 @@
           "name": "Fresh Lime Juice",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "name": "Grapefruit",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -2519,6 +2710,11 @@
           "name": "Fresh Lime Juice",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Rum and cola only becomes this when the lime goes in. Squeeze it in and drop the shell in the glass.",
@@ -2588,6 +2784,11 @@
           "name": "Ginger Beer",
           "amount": 100,
           "unit": "ml"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Poured, not stirred, so the dark rum sits as a layer on the ginger beer. The name is trademarked in Bermuda.",
@@ -2635,6 +2836,11 @@
           "name": "Honey Syrup",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "name": "Passion Fruit",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A tiki blend from Don the Beachcomber, richer than a Daiquiri and thicker, with passion fruit doing the lifting.",
@@ -2667,6 +2873,14 @@
           "name": "Dry Vermouth",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish",
+          "alternatives": [
+            "Olive"
+          ]
         }
       ],
       "description": "Two ingredients, endlessly argued about. Stirred, never shaken: shaking clouds it and bruises the vermouth.",
@@ -2820,10 +3034,15 @@
           "unit": "ml"
         },
         {
-          "name": "Coffee",
+          "name": "Espresso",
           "call": "Fresh Espresso",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -3016,6 +3235,11 @@
           "name": "Pineapple Juice",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Not a Martini at all. Pineapple juice shaken hard gives it the foam that makes it look like one.",
@@ -3045,6 +3269,11 @@
           "name": "Fresh Orange Juice",
           "amount": 120,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "baseSpirit": "other",
@@ -3129,6 +3358,11 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "splash"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Lemon Fizz",
@@ -3162,6 +3396,11 @@
           "name": "Ginger Beer",
           "amount": 150,
           "unit": "ml"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -3205,6 +3444,11 @@
           "name": "Fresh Lime Juice",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A Margarita made richer with Grand Marnier in place of triple sec. Rounder, with more orange and less bite.",
@@ -3243,6 +3487,12 @@
           "call": "Fresh Cream",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "name": "Mint",
+          "unit": "sprig",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "baseSpirit": "other",
@@ -3282,6 +3532,11 @@
           "name": "Fernet Branca",
           "amount": 7.5,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Created by Ada Coleman at the Savoy for an actor who wanted something with a kick. Fernet is the whole point.",
@@ -3356,6 +3611,11 @@
           "name": "Fresh Orange Juice",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -3400,6 +3660,11 @@
           "amount": 1,
           "unit": "dash",
           "optional": true
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "The garnish is the drink's name: one unbroken spiral of lemon peel hung over the rim, running the length of the glass.",
@@ -3526,6 +3791,11 @@
           "name": "Ginger",
           "amount": 1,
           "unit": "slice"
+        },
+        {
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A modern tiki build with two rums and a nut liqueur. Complex, sweet, and much stronger than it presents.",
@@ -3672,6 +3942,16 @@
           "name": "Soda Water",
           "amount": 60,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A Tom Collins made with dry gin. Built in the glass rather than shaken, so it stays clear and lightly carbonated.",
@@ -3720,6 +4000,11 @@
           "call": "Demerara Sugar Syrup",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Campari in a tiki drink, which should not work. Pineapple and blackstrap rum absorb the bitterness and it does.",
@@ -3839,6 +4124,11 @@
           "name": "Fresh Lemon Juice",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "name": "Sugar",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "description": "A sugared rim and a lemon sour underneath. Sharper than it looks if the lemon is fresh.",
@@ -3876,6 +4166,11 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -3945,6 +4240,12 @@
           "name": "Cola",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "description": "Five spirits and a splash of cola that makes it look like iced tea. Tastes of none of them individually, which is the trick.",
@@ -4001,6 +4302,21 @@
           "name": "Simple Syrup",
           "amount": 7.5,
           "unit": "ml"
+        },
+        {
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Mint",
+          "unit": "sprig",
+          "role": "garnish"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Trader Vic's, 1944, and nothing to do with pineapple juice. Orgeat and lime over good rum, with a mint sprig for the nose.",
@@ -4038,6 +4354,11 @@
           "name": "Angostura Bitters",
           "amount": 1,
           "unit": "dash"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "The drink that made vermouth respectable. Stirred until properly cold, and better with rye than with bourbon.",
@@ -4075,6 +4396,12 @@
           "call": "Freshly Squeezed Lime Juice",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "name": "Salt",
+          "unit": "pinch",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "description": "Lime and orange over tequila, salted on one half of the rim so the drinker chooses. Fresh lime or nothing.",
@@ -4131,6 +4458,11 @@
           "name": "Orange Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "The link between the Dry Martini and the Manhattan, and older than both. Sweeter, darker, and worth knowing.",
@@ -4201,6 +4533,12 @@
           "call": "Prosecco",
           "amount": 75,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "baseSpirit": "other",
@@ -4349,6 +4687,11 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Virgin Mojito",
@@ -4425,6 +4768,11 @@
           "name": "Fresh Lime Juice",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Ginger Mule",
@@ -4500,6 +4848,11 @@
           "call": "Sweet Red Vermouth",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "The aperitivo that taught bitterness to be charming. Stirred, never shaken. Twenty seconds is the whole recipe.",
@@ -4553,6 +4906,19 @@
           "amount": 15,
           "unit": "ml",
           "note": "Shiraz or Malbec"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish",
+          "alternatives": [
+            "Orange"
+          ]
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A whiskey sour with red wine floated on top. The wine sits in a band and mixes as you drink, changing it halfway.",
@@ -4657,6 +5023,16 @@
           "amount": 2,
           "unit": "dash",
           "optional": true
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "The original definition of a cocktail: spirit, sugar, bitters, water. Everything since is a variation on it.",
@@ -4702,6 +5078,11 @@
           "call": "Pink Grapefruit Soda",
           "amount": 100,
           "unit": "ml"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Virgin Paloma",
@@ -4794,7 +5175,7 @@
       ],
       "ingredients": [
         {
-          "name": "Passion fruit juice",
+          "name": "Passion Fruit Purée",
           "amount": 60,
           "unit": "ml"
         },
@@ -4812,6 +5193,11 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "name": "Passion Fruit",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -4906,6 +5292,16 @@
           "name": "Pineapple Juice",
           "amount": 50,
           "unit": "ml"
+        },
+        {
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Virgin Colada",
@@ -4942,7 +5338,6 @@
         },
         {
           "name": "Mint",
-          "amount": 1,
           "unit": "sprig",
           "role": "garnish"
         }
@@ -5045,6 +5440,12 @@
           "call": "Raw Egg White",
           "amount": 1,
           "unit": "piece"
+        },
+        {
+          "name": "Angostura Bitters",
+          "call": "Amargo bitters",
+          "unit": "dash",
+          "role": "garnish"
         }
       ],
       "description": "Peru's national drink, and the egg white is not optional. It is what turns a sharp sour into something silky.",
@@ -5081,6 +5482,11 @@
           "name": "Sugar Cane Juice",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "One of sour, two of sweet, three of strong, four of weak. The rhyme predates the recipe by a century.",
@@ -5130,6 +5536,11 @@
           "call": "Champagne (on the side)",
           "amount": 50,
           "unit": "ml"
+        },
+        {
+          "name": "Passion Fruit",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "London, 2002, and served with a shot of champagne on the side rather than in it. Alternate sips; that is the design.",
@@ -5165,6 +5576,11 @@
           "name": "Egg Yolk",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "name": "Nutmeg",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "description": "A flip is any drink with a whole egg or yolk shaken in. This one is warming, thick, and better in winter.",
@@ -5208,6 +5624,11 @@
           "amount": 2,
           "unit": "drop",
           "optional": true
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Brazilian, and the name means rooster's tail. Cachaça with vermouth and Cynar: bitter, herbal and low on sugar.",
@@ -5308,6 +5729,11 @@
           "name": "Egg White",
           "amount": 1,
           "unit": "piece"
+        },
+        {
+          "name": "Fresh Berries",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -5357,6 +5783,11 @@
           "name": "Absinthe",
           "amount": 7.5,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A Manhattan with cherry brandy and an absinthe rinse, named after the 1898 battleship. Rich and faintly medicinal.",
@@ -5387,7 +5818,6 @@
         },
         {
           "name": "Maraschino cherry",
-          "amount": 1,
           "unit": "piece",
           "role": "garnish"
         }
@@ -5442,6 +5872,17 @@
           "name": "Sparkling Wine",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "name": "Fresh Berries",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "description": "Dick Bradsell again: blackcurrant and lemon under sparkling wine, long and easy to drink for its strength.",
@@ -5472,6 +5913,11 @@
           "name": "Drambuie",
           "amount": 25,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Scotch sweetened with Scotch: Drambuie is whisky, honey and herbs. Two ingredients, no citrus, no dilution.",
@@ -5516,6 +5962,11 @@
           "name": "Peychaud's Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "New Orleans' own, and the absinthe is a rinse you discard. Traditionally served with no ice at all.",
@@ -5550,6 +6001,16 @@
           "name": "Grapefruit Juice",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Cranberry Breeze",
@@ -5590,6 +6051,11 @@
           "name": "Cranberry Juice",
           "amount": 40,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Peach and cranberry over vodka, and sweeter than most of this list. Built in the glass, never shaken.",
@@ -5638,6 +6104,11 @@
           "name": "Lemon",
           "amount": 0.5,
           "unit": "slice"
+        },
+        {
+          "name": "Fresh Berries",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "The drink that popularised the drinking straw in the 1830s. Shaken with fruit and served over a mound of crushed ice.",
@@ -5668,7 +6139,6 @@
         },
         {
           "name": "Maraschino cherry",
-          "amount": 1,
           "unit": "piece",
           "role": "garnish"
         }
@@ -5774,6 +6244,16 @@
           "name": "Angostura Bitters",
           "amount": 1,
           "unit": "dash"
+        },
+        {
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "The Raffles Hotel, around 1915, and the recipe has been argued over ever since. Eight ingredients that somehow settle.",
@@ -5907,6 +6387,11 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "splash"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "variations": [
@@ -5969,6 +6454,12 @@
           "call": "White Crème de Menthe",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "name": "Mint",
+          "unit": "sprig",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "description": "Cognac and mint, and nothing else. Once the drink you ordered last, to clear the palate before leaving.",
@@ -6062,6 +6553,17 @@
           "name": "Ginger Beer",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "name": "Mint",
+          "unit": "sprig",
+          "role": "garnish"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "description": "Cairo, 1942, invented as a hangover cure for soldiers. Ginger beer over gin and cognac, which reads worse than it drinks.",
@@ -6089,6 +6591,11 @@
           "name": "Grenadine",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -6131,6 +6638,11 @@
           "name": "Grenadine",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Sunrise",
@@ -6194,6 +6706,16 @@
           "name": "Angostura Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Morse code for V, for victory, and the garnish spells it out. A dense tiki blend from 1940s Chicago.",
@@ -6236,6 +6758,11 @@
           "name": "Angostura Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Irish whiskey with Chartreuse, which is a strange pairing until you taste it. Herbal, sweet and quite strong.",
@@ -6273,6 +6800,11 @@
           "amount": 30,
           "unit": "ml",
           "note": "1/2 Water + 1/2 Agave Nectar"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Agave and Lime",
@@ -6361,6 +6893,16 @@
           "name": "Orange Bitters",
           "amount": 3,
           "unit": "dash"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "A Martini with maraschino and an absinthe rinse. Older, sweeter and more aromatic than the drink it became.",
@@ -6412,6 +6954,11 @@
           "amount": 10,
           "unit": "ml",
           "optional": true
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "alcoholFreeCounterpart": "Chamomile and Honey",
@@ -6449,6 +6996,11 @@
           "name": "Lillet Blanc",
           "amount": 7.5,
           "unit": "ml"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Invented in print, in Casino Royale, before anyone made one. Shaken, as specified, though it drinks better stirred.",
@@ -6483,6 +7035,11 @@
           "name": "Cream",
           "amount": 50,
           "unit": "ml"
+        },
+        {
+          "name": "Nutmeg",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "glass": "mug",
@@ -6539,6 +7096,16 @@
           "name": "Peychaud's Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "New Orleans' French Quarter in a glass, and named after it. Two spirits, two bitters, and nothing sharp anywhere.",
@@ -6571,6 +7138,11 @@
           "name": "Fresh Lime Juice",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "hurricane",
@@ -6672,10 +7244,20 @@
           "role": "seasoning"
         },
         {
-          "name": "Black pepper",
+          "name": "Pepper",
           "amount": 1,
           "unit": "pinch",
           "role": "seasoning"
+        },
+        {
+          "name": "Celery",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -6728,6 +7310,11 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -6773,6 +7360,11 @@
           "name": "Grapefruit Soda",
           "amount": 100,
           "unit": "ml"
+        },
+        {
+          "name": "Grapefruit",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -6825,6 +7417,16 @@
           "amount": 20,
           "unit": "ml",
           "optional": true
+        },
+        {
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "description": "Get the foam right and it is a different drink. An egg white is optional but transforms the texture.",
@@ -6952,6 +7554,11 @@
           "name": "Pernod",
           "amount": 6,
           "unit": "drop"
+        },
+        {
+          "name": "Mint",
+          "unit": "sprig",
+          "role": "garnish"
         }
       ],
       "description": "Don the Beachcomber, 1934, and famously limited to two per customer. Three rums, and the recipe was secret for decades.",
@@ -7655,6 +8262,18 @@
       "kind": "ingredient",
       "since": "2026-09-05",
       "why": "no recipe has called for it since the alcohol-free set was rewritten (a5f591c)"
+    },
+    {
+      "id": "black-pepper",
+      "kind": "ingredient",
+      "since": "2026-10-10",
+      "why": "merged into pepper: the same spice, split only because Virgin Mary spelled it differently from Bloody Mary"
+    },
+    {
+      "id": "passion-fruit-juice",
+      "kind": "ingredient",
+      "since": "2026-10-10",
+      "why": "merged into passion-fruit-puree: one item in a home bar; whoever has one can make every drink that calls for either"
     }
   ]
 }

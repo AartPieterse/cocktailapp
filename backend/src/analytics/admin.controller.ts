@@ -1,6 +1,6 @@
 import { Controller, Get, Header, UseGuards } from '@nestjs/common';
 import type { AdminMetrics } from '@cocktailapp/shared';
-import { AdminGuard } from './admin.guard';
+import { AdminGuard } from '../common/admin.guard';
 import { AnalyticsService } from './analytics.service';
 import { MetricsService } from './metrics.service';
 

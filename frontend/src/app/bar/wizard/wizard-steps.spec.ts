@@ -4,6 +4,8 @@ import { CATEGORY_HINTS, CATEGORY_LABELS_PLURAL } from '@cocktailapp/shared';
 import catalog from '../../../../public/catalog.json';
 import {
   buildWizardSteps,
+  garnishUseCount,
+  GARNISH_STEP,
   recipeUseCount,
   reachableIngredientIds,
   searchChips,
@@ -24,9 +26,14 @@ function build(selection: string[] = [], over: Partial<BuildStepsInput> = {}) {
     staplesHint: '',
     spiritsTitle: 'spirits',
     spiritsHint: '',
+    garnishTitle: 'garnish',
+    garnishHint: '',
     ...over,
   });
 }
+
+/** Every step but the garnish pane — the ones whose answers decide what you can make. */
+const deciding = (steps: ReturnType<typeof build>) => steps.filter((s) => s.key !== GARNISH_STEP);
 
 /**
  * The wizard's whole claim is that it only asks questions whose answer can change what you can
@@ -35,9 +42,9 @@ function build(selection: string[] = [], over: Partial<BuildStepsInput> = {}) {
  * change that breaks them should break a test, not a user's first five minutes.
  */
 describe('wizard steps', () => {
-  it('never asks about an ingredient that cannot change an answer', () => {
+  it('never asks about an ingredient that cannot change an answer — outside the garnish pane', () => {
     const uses = recipeUseCount(CATALOG.cocktails);
-    const asked = build().flatMap((s) => s.allChips.map((c) => c.ingredient.id));
+    const asked = deciding(build()).flatMap((s) => s.allChips.map((c) => c.ingredient.id));
     const pointless = asked.filter((id) => !uses.get(id));
     expect(pointless, 'chips that appear only on optional/garnish/seasoning lines').toEqual([]);
   });
@@ -123,5 +130,64 @@ describe('wizard steps', () => {
 
   it('is empty until the catalog arrives', () => {
     expect(build([], { ingredients: [] })).toEqual([]);
+  });
+
+  describe('garnish pane', () => {
+    const pane = (selection: string[] = []) => build(selection).find((s) => s.key === GARNISH_STEP);
+
+    it('comes last, after every step that decides what you can make', () => {
+      expect(build().at(-1)?.key).toBe(GARNISH_STEP);
+    });
+
+    it('offers what drinks are garnished with, most-used first, staples excluded', () => {
+      const ids = pane()!.allChips.map((c) => c.ingredient.id);
+      expect(ids.slice(0, 3)).toEqual(expect.arrayContaining(['lemon', 'orange']));
+      expect(ids).toEqual(expect.arrayContaining(['maraschino-cherry', 'lime', 'olive']));
+      expect(pane()!.allChips.some((c) => c.ingredient.isStaple)).toBe(false);
+      const uses = pane()!.allChips.map((c) => c.uses);
+      expect(uses).toEqual([...uses].sort((a, b) => b - a));
+    });
+
+    it('asks about garnish-only items here and nowhere else', () => {
+      const required = recipeUseCount(CATALOG.cocktails);
+      const garnishOnly = [...garnishUseCount(CATALOG.cocktails).keys()].filter(
+        (id) => !required.get(id),
+      );
+      expect(garnishOnly).toEqual(expect.arrayContaining(['maraschino-cherry', 'olive', 'lime']));
+      const elsewhere = new Set(
+        deciding(build()).flatMap((s) => s.allChips.map((c) => c.ingredient.id)),
+      );
+      expect(garnishOnly.filter((id) => elsewhere.has(id))).toEqual([]);
+    });
+
+    it('is narrowed by the chosen spirits like every other step', () => {
+      expect(pane(['gin'])!.chips.length).toBeLessThan(pane()!.allChips.length);
+      // A gin drinker's Dry Martini can be garnished with an olive (the "or" of a lemon twist).
+      expect(pane(['gin', 'dry-vermouth'])!.chips.some((c) => c.ingredient.id === 'olive')).toBe(true);
+    });
+  });
+
+  describe('made from', () => {
+    const chipsOf = (steps = build()) => steps.flatMap((s) => s.allChips);
+
+    it('never offers an ingredient that is made from another — its stock item answers for it', () => {
+      const madeFrom = CATALOG.ingredients.filter((i) => i.madeFrom).map((i) => i.id);
+      expect(madeFrom, 'the catalog no longer has a made-from ingredient to test').toContain(
+        'espresso',
+      );
+      const offered = new Set(chipsOf().map((c) => c.ingredient.id));
+      expect(madeFrom.filter((id) => offered.has(id))).toEqual([]);
+    });
+
+    it('the stock item carries what it covers, and counts its recipe lines too', () => {
+      const coffee = chipsOf().find((c) => c.ingredient.id === 'coffee')!;
+      expect(coffee.covers.map((i) => i.id)).toEqual(['espresso']);
+      const ownLines = recipeUseCount(CATALOG.cocktails).get('coffee') ?? 0;
+      expect(coffee.uses).toBeGreaterThan(ownLines);
+    });
+
+    it('search finds the stock item by what it covers', () => {
+      expect(searchChips(build(), 'espresso').map((c) => c.ingredient.id)).toContain('coffee');
+    });
   });
 });

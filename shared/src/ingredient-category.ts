@@ -11,6 +11,7 @@ export type IngredientCategory =
   | 'bitters'
   | 'dairy'
   | 'seasoning'
+  | 'produce'
   | 'garnish'
   | 'other';
 
@@ -24,6 +25,7 @@ export const INGREDIENT_CATEGORIES: readonly IngredientCategory[] = [
   'bitters',
   'dairy',
   'seasoning',
+  'produce',
   'garnish',
   'other',
 ];
@@ -51,6 +53,7 @@ export const CATEGORY_LABELS: Record<Locale, Record<IngredientCategory, string>>
     bitters: 'bitters',
     dairy: 'zuivel',
     seasoning: 'kruiderij',
+    produce: 'kruiden & fruit',
     garnish: 'garnering',
     other: 'overig',
   },
@@ -64,6 +67,7 @@ export const CATEGORY_LABELS: Record<Locale, Record<IngredientCategory, string>>
     bitters: 'bitters',
     dairy: 'dairy',
     seasoning: 'seasoning',
+    produce: 'herbs & fruit',
     garnish: 'garnish',
     other: 'other',
   },
@@ -81,6 +85,7 @@ export const CATEGORY_LABELS_PLURAL: Record<Locale, Record<IngredientCategory, s
     bitters: 'Bitters',
     dairy: 'Zuivel & ei',
     seasoning: 'Kruiderij',
+    produce: 'Kruiden & vers fruit',
     garnish: 'Garnering',
     other: 'Overig',
   },
@@ -94,6 +99,7 @@ export const CATEGORY_LABELS_PLURAL: Record<Locale, Record<IngredientCategory, s
     bitters: 'Bitters',
     dairy: 'Dairy & egg',
     seasoning: 'Seasoning',
+    produce: 'Fresh herbs & fruit',
     garnish: 'Garnish',
     other: 'Other',
   },
@@ -111,7 +117,8 @@ export const CATEGORY_HINTS: Record<Locale, Record<IngredientCategory, string>> 
     bitters: 'Een paar druppels voor diepte en complexiteit.',
     dairy: 'Room, kokosroom en ei voor volle, romige drankjes.',
     seasoning: 'Zout, peper en sausjes die op smaak brengen.',
-    garnish: 'De finishing touch: schijfjes, takjes, olijven…',
+    produce: 'Gaat mee in het glas: munt, basilicum, gember, partjes fruit…',
+    garnish: 'Alleen de finishing touch — nooit nodig om een drankje te maken.',
     other: 'Alles wat verder niet in een hokje past.',
   },
   en: {
@@ -124,7 +131,8 @@ export const CATEGORY_HINTS: Record<Locale, Record<IngredientCategory, string>> 
     bitters: 'A few drops for depth and complexity.',
     dairy: 'Cream, coconut cream and egg for rich, silky drinks.',
     seasoning: 'Salt, pepper and sauces that season the drink.',
-    garnish: 'The finishing touch: slices, sprigs, olives…',
+    produce: 'Goes into the drink: mint, basil, ginger, pieces of fruit…',
+    garnish: 'Only the finishing touch — never needed to make a drink.',
     other: "Anything that doesn't fit a category.",
   },
 };
@@ -144,6 +152,7 @@ export const CATEGORY_ORDER: readonly IngredientCategory[] = [
   'mixer',
   'dairy',
   'seasoning',
+  'produce',
   'garnish',
   'other',
   'spirit',

@@ -95,6 +95,9 @@ interface Group {
                 @if (ing.isStaple) {
                   <span class="pill pill--ok">{{ lang.t().ingredients.stapleTag }}</span>
                 }
+                @if (ing.madeFrom) {
+                  <span class="muted made-from">{{ lang.t().ingredients.madeFromTag(nameOf(ing.madeFrom)) }}</span>
+                }
                 <span class="spacer"></span>
                 @if (admin) {
                   <button mat-icon-button type="button" (click)="edit(ing)" [attr.aria-label]="lang.t().ingredients.edit">
@@ -173,6 +176,9 @@ interface Group {
     .name-cell {
       font-weight: 500;
     }
+    .made-from {
+      font-size: var(--step--1);
+    }
     .spacer {
       flex: 1;
     }
@@ -215,8 +221,15 @@ export class IngredientList {
     }));
   });
 
+  private readonly names = computed(() => new Map(this.ingredients().map((i) => [i.id, i.name])));
+
   constructor() {
     this.load();
+  }
+
+  /** Display name for an id — spelled as on the tile it refers to ("in je bar via Koffie"). */
+  nameOf(id: string): string {
+    return this.names().get(id) ?? id;
   }
 
   private load(): void {

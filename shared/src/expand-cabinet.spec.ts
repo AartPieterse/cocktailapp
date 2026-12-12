@@ -177,3 +177,29 @@ describe('computeMakeable with the substitution graph', () => {
     expect(res[0].substitutions?.[0].via[0].name).toBe('Jenever');
   });
 });
+
+describe('expandCabinet, made from', () => {
+  const pantry: Ingredient[] = [
+    ing('coffee'),
+    ing('espresso', { madeFrom: 'coffee' }),
+    ing('tea'),
+    ing('dark-rum', { substitutes: ['white-rum'] }),
+    ing('white-rum'),
+    ing('rum-syrup', { madeFrom: 'white-rum' }),
+  ];
+
+  it('adds what a stock item makes: it is not a swap', () => {
+    expect(expandCabinet(['coffee'], pantry).sort()).toEqual(['coffee', 'espresso']);
+  });
+
+  it('is one-way: the made-from ingredient does not bring its stock item', () => {
+    // Only reachable through a stale cabinet: the fold rewrites it, matching must not pretend.
+    expect(expandCabinet(['espresso'], pantry)).toEqual(['espresso']);
+  });
+
+  it('counts a made-from line as the bar\'s own, naming no substitute', () => {
+    const c = cocktail('espresso-martini', [line('espresso')]);
+    expect(coverLines(c, ['coffee'], pantry)).toEqual([{ via: [] }]);
+    expect(missingLines(c, ['coffee'], pantry)).toEqual([]);
+  });
+});
