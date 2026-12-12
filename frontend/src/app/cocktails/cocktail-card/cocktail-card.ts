@@ -24,33 +24,39 @@ export function viaName(result: Pick<MakeableResult, 'substitutions'>): string |
   return via ? inSentence(via) : null;
 }
 
-/** Presentational cocktail card with the hand-drawn glass on a tinted panel. */
+/**
+ * Presentational cocktail card with the hand-drawn glass on a tinted panel.
+ *
+ * The whole card opens the recipe, through ONE link: the name, whose ::after is stretched over the
+ * card. The favourite button sits beside that link, not inside it (a button inside a link is
+ * invalid HTML, and a screen reader would hear the recipe twice). The button and the projected
+ * actions are lifted above the stretched link so they take their own taps.
+ */
 @Component({
   selector: 'app-cocktail-card',
   imports: [RouterLink, MatIconModule, GlassArt],
   template: `
     <article class="card">
-      <a class="media" [style.background]="tint()" [routerLink]="['/cocktails', cocktail().id]"
-        [queryParams]="query()" [attr.aria-label]="cocktail().name" draggable="false">
+      <div class="media" [style.background]="tint()">
         <div class="glass"><app-glass-art [spec]="spec()" /></div>
-        <!-- A variation has no id of its own to store, so it cannot be a favourite. -->
-        @if (!variation()) {
-          <button
-            class="fav"
-            type="button"
-            (click)="toggleFav($event)"
-            [class.on]="isFav()"
-            [attr.aria-pressed]="isFav()"
-            [attr.aria-label]="isFav() ? lang.t().card.removeFavorite : lang.t().card.addFavorite"
-          >
-            <mat-icon>{{ isFav() ? 'favorite' : 'favorite_border' }}</mat-icon>
-          </button>
-        }
-      </a>
+      </div>
+      <!-- A variation has no id of its own to store, so it cannot be a favourite. -->
+      @if (!variation()) {
+        <button
+          class="fav hit"
+          type="button"
+          (click)="toggleFav()"
+          [class.on]="isFav()"
+          [attr.aria-pressed]="isFav()"
+          [attr.aria-label]="isFav() ? lang.t().card.removeFavorite : lang.t().card.addFavorite"
+        >
+          <mat-icon>{{ isFav() ? 'favorite' : 'favorite_border' }}</mat-icon>
+        </button>
+      }
 
       <div class="body">
         <h3 class="name">
-          <a [routerLink]="['/cocktails', cocktail().id]" [queryParams]="query()" draggable="false">{{ cocktail().name }}</a>
+          <a class="open" [routerLink]="['/cocktails', cocktail().id]" [queryParams]="query()" draggable="false">{{ cocktail().name }}</a>
         </h3>
         @if (showStatus() && missingCount() !== null) {
           <div class="status">
@@ -76,6 +82,7 @@ export function viaName(result: Pick<MakeableResult, 'substitutions'>): string |
       container-type: inline-size;
     }
     .card {
+      position: relative;
       height: 100%;
       display: flex;
       flex-direction: column;
@@ -89,23 +96,38 @@ export function viaName(result: Pick<MakeableResult, 'substitutions'>): string |
       transform: translateY(-5px);
       box-shadow: var(--shadow);
     }
-    /* The card's rounding comes from overflow: hidden, but a long press highlights (and would drag)
-       the link element itself — so the link carries the same top corners, or that shade is square. */
     .media {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       height: 150px;
-      border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
-      -webkit-user-drag: none;
     }
     .glass {
       height: 120px;
       width: 96px;
     }
+    /* The stretched link: the name's ::after covers the card, so a tap anywhere opens the recipe.
+       It carries the card's rounding, so a long-press shade or the focus ring is not square. */
+    .open {
+      -webkit-user-drag: none;
+    }
+    .open::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: calc(var(--radius-lg) - 1px);
+    }
+    .open:focus-visible {
+      outline: none;
+    }
+    .open:focus-visible::after {
+      outline: 2px solid var(--accent);
+      outline-offset: -3px;
+    }
+    /* Drawn 32px, tapped at 44px (.hit). Above the stretched link, so it takes its own taps. */
     .fav {
       position: absolute;
+      z-index: 1;
       top: 10px;
       right: 10px;
       display: grid;
@@ -122,7 +144,8 @@ export function viaName(result: Pick<MakeableResult, 'substitutions'>): string |
       transition: opacity 0.15s ease;
     }
     .card:hover .fav,
-    .fav.on {
+    .fav.on,
+    .fav:focus-visible {
       opacity: 1;
     }
     /* Touch devices have no hover — always show the favourite control. */
@@ -150,7 +173,7 @@ export function viaName(result: Pick<MakeableResult, 'substitutions'>): string |
       letter-spacing: -0.01em;
       margin: 0;
     }
-    .name a:hover {
+    .open:hover {
       color: var(--accent);
     }
     .meta {
@@ -178,7 +201,10 @@ export function viaName(result: Pick<MakeableResult, 'substitutions'>): string |
       font: 500 0.75rem var(--font-body);
       color: var(--faint);
     }
+    /* Admin buttons projected into the card: above the stretched link, like the favourite. */
     .actions {
+      position: relative;
+      z-index: 1;
       margin-top: auto;
       padding-top: var(--sp-3);
       display: flex;
@@ -295,9 +321,7 @@ export class CocktailCard {
     return t.missMany(m);
   });
 
-  toggleFav(event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
+  toggleFav(): void {
     this.favorites.toggle(this.cocktail().id);
   }
 }
