@@ -1314,9 +1314,9 @@
         },
         {
           "name": "Crème de Cacao",
+          "call": "Brown Crème de Cacao",
           "amount": 30,
-          "unit": "ml",
-          "note": "Brown"
+          "unit": "ml"
         },
         {
           "name": "Cream",
@@ -1950,7 +1950,7 @@
           "call": "Lime, cut into wedges",
           "amount": 1,
           "unit": "piece",
-          "note": "in partjes gesneden, gemuddeld"
+          "note": "muddled"
         },
         {
           "name": "Sugar",
@@ -3228,15 +3228,15 @@
       "ingredients": [
         {
           "name": "Crème de Cacao",
+          "call": "White Crème de Cacao",
           "amount": 20,
-          "unit": "ml",
-          "note": "White"
+          "unit": "ml"
         },
         {
           "name": "Crème de Menthe",
+          "call": "Green Crème de Menthe",
           "amount": 20,
-          "unit": "ml",
-          "note": "Green"
+          "unit": "ml"
         },
         {
           "name": "Cream",
@@ -3990,8 +3990,7 @@
           "name": "Orgeat",
           "call": "Orgeat (Almond Syrup)",
           "amount": 15,
-          "unit": "ml",
-          "note": "Almond"
+          "unit": "ml"
         },
         {
           "name": "Fresh Lime Juice",
@@ -4553,7 +4552,7 @@
           "name": "Red Wine",
           "amount": 15,
           "unit": "ml",
-          "note": "Shiraz or Malbech"
+          "note": "Shiraz or Malbec"
         }
       ],
       "description": "A whiskey sour with red wine floated on top. The wine sits in a band and mixes as you drink, changing it halfway.",
@@ -4870,7 +4869,7 @@
           "call": "Fresh Ginger",
           "amount": 2,
           "unit": "piece",
-          "note": "in dunne plakjes, gemuddeld"
+          "note": "thinly sliced, muddled"
         }
       ],
       "description": "Honey, ginger and lemon over blended Scotch, with a smoky Islay float on top so the peat hits the nose first.",
@@ -5633,14 +5632,12 @@
         {
           "name": "Orange",
           "amount": 0.5,
-          "unit": "slice",
-          "note": "wheel"
+          "unit": "slice"
         },
         {
           "name": "Lemon",
           "amount": 0.5,
-          "unit": "slice",
-          "note": "wheel"
+          "unit": "slice"
         }
       ],
       "description": "The drink that popularised the drinking straw in the 1830s. Shaken with fruit and served over a mound of crushed ice.",
@@ -5873,7 +5870,7 @@
           "call": "Red Chili Pepper",
           "amount": 2,
           "unit": "piece",
-          "note": "in dunne plakjes"
+          "note": "thinly sliced"
         }
       ],
       "description": "Chilli infused into the shake rather than the bottle, so the heat builds slowly. Elderflower keeps it floral underneath.",
@@ -6269,7 +6266,7 @@
           "name": "Fresh Lime Juice",
           "amount": 30,
           "unit": "ml",
-          "note": "Persiano"
+          "note": "Persian lime"
         },
         {
           "name": "Agave Syrup",

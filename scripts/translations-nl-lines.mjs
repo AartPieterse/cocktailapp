@@ -1,24 +1,29 @@
 /**
- * Dutch wording for a recipe line's `call`, keyed by the canonical (English) `call` verbatim. The
- * recipe page shows `call ?? name` on every line, so without an entry here a Dutch recipe reads
- * "Sugar Syrup" under a Dutch heading, next to Dutch instructions.
+ * Dutch wording for the two free-text fields of a recipe line, each keyed by its canonical
+ * (English) text verbatim: `NL_CALLS` for `call` and `NL_LINE_NOTES` for `note`. The recipe page
+ * shows `call ?? name` and then `· note` on every line, so without an entry here a Dutch recipe
+ * reads "Sugar Syrup" or "· Chilled" under a Dutch heading, next to Dutch instructions.
  *
- * Why the English wording is the key, and not the line: a recipe line has no id or key of its own,
+ * Why the English text is the key, and not the line: a recipe line has no id or key of its own,
  * its position moves whenever a line is added (the variation overlay was index-aligned once and put
  * Dutch text on the wrong drink), and its `ingredientId` is not unique within a recipe (the Zombie
  * has three dark rum lines). The wording is also what decides the Dutch: "Sugar Syrup" is
  * "Suikersiroop" in every drink that calls for it, so one entry keeps them all the same.
  *
  * The rules, in the spirit of translations-nl-ingredients.mjs:
- *   - **Every call in the catalog needs an entry.** `validate-seed.mjs` (rule 20) fails the build
- *     otherwise, and warns on an entry no line uses any more. Editing a call in the seed therefore
- *     fails until its new wording is added here, which is the point: the old key cannot match.
+ *   - **Every call and every note in the catalog needs an entry.** `validate-seed.mjs` (rule 20)
+ *     fails the build otherwise, and warns on an entry no line uses any more. Editing a call or a
+ *     note in the seed therefore fails until its new wording is added here, which is the point:
+ *     the old key cannot match.
+ *   - **The seed is English.** A note or call written in Dutch there shows Dutch on the English
+ *     page; write it in English in the seed and put the Dutch here.
  *   - **A brand stays as it is** (Campari, Cointreau, Kahlúa, Angostura). A brand that qualifies a
  *     generic type keeps the Dutch base name in front: "Maraschinolikeur (Luxardo)".
  *   - **A call that only restates its base** reads as the Dutch base name ("Sugar Syrup" is
  *     "Suikersiroop", "Fresh Lime Juice" is "Vers limoensap").
  *   - Dutch capitalisation as in the base names: a capital at the start, then lower case except for
- *     names and the adjectives made from them ("Witte Cubaanse rum").
+ *     names and the adjectives made from them ("Witte Cubaanse rum"). A note follows a "·" on the
+ *     line, so it is a lower-case fragment ("gekoeld"), again except for names ("Perzische limoen").
  *   - An entry equal to the English is a deliberate answer, not a missing one; the check counts
  *     entries, never differences.
  *
@@ -38,6 +43,7 @@ export const NL_CALLS = {
   'Blended Aged Rum': 'Gerijpte blended rum',
   'Blended Scotch Whisky': 'Blended Scotch whisky',
   'Bourbon or Rye Whiskey': 'Bourbon of rye whiskey',
+  'Brown Crème de Cacao': 'Bruine crème de cacao',
   'Brut Champagne or Prosecco': 'Brut champagne of prosecco',
   Campari: 'Campari',
   Champagne: 'Champagne',
@@ -45,7 +51,7 @@ export const NL_CALLS = {
   'Cherry Brandy (Luxardo)': 'Kersenlikeur (Luxardo)',
   'Chilled Champagne': 'Gekoelde champagne',
   'Citron Vodka': 'Citroenwodka',
-  'Cloudy Apple Juice': 'Troebele appelsap',
+  'Cloudy Apple Juice': 'Troebel appelsap',
   'Coca-Cola': 'Coca-Cola',
   'Cognac or Brandy': 'Cognac of brandy',
   Cointreau: 'Cointreau',
@@ -71,6 +77,7 @@ export const NL_CALLS = {
   'Gold Jamaican Rum': 'Goudkleurige Jamaicaanse rum',
   'Gold Puerto Rican Rum': 'Goudkleurige Puerto Ricaanse rum',
   'Goslings Black Seal Rum': 'Donkere rum (Goslings Black Seal)',
+  'Green Crème de Menthe': 'Groene crème de menthe',
   'Honey Mix': 'Honingmix',
   'Hot Coffee': 'Hete koffie',
   'Islay Single Malt (Lagavulin 16)': 'Islay single malt (Lagavulin 16)',
@@ -80,8 +87,7 @@ export const NL_CALLS = {
   'Jamaican Rum': 'Jamaicaanse rum',
   'Kahlúa': 'Kahlúa',
   Lime: 'Limoen',
-  // The Caipirinha line's note already says "in partjes gesneden, gemuddeld".
-  'Lime, cut into wedges': 'Limoen',
+  'Lime, cut into wedges': 'Limoen, in partjes gesneden',
   'London Dry Gin': 'London dry gin',
   'Luxardo Maraschino': 'Maraschinolikeur (Luxardo)',
   Malibu: 'Malibu',
@@ -123,9 +129,22 @@ export const NL_CALLS = {
   'Vanilla Sugar': 'Vanillesuiker',
   'Vanilla Vodka': 'Vanillewodka',
   'White Cane Sugar': 'Witte rietsuiker',
+  'White Crème de Cacao': 'Witte crème de cacao',
   'White Crème de Menthe': 'Witte crème de menthe',
   'White Cuban Rum': 'Witte Cubaanse rum',
   'White Grappa': 'Witte grappa',
   'White Peach Purée': 'Puree van witte perzik',
   'White Rum (Havana Club Profundo)': 'Witte rum (Havana Club Profundo)',
+};
+
+export const NL_LINE_NOTES = {
+  '1/2 Water + 1/2 Agave Nectar': 'half water, half agavenectar',
+  Chilled: 'gekoeld',
+  leaves: 'blaadjes',
+  muddled: 'gemuddeld',
+  'Persian lime': 'Perzische limoen',
+  'replace water with chamomile': 'kamille-infusie in plaats van water',
+  'Shiraz or Malbec': 'shiraz of malbec',
+  'thinly sliced': 'in dunne plakjes',
+  'thinly sliced, muddled': 'in dunne plakjes, gemuddeld',
 };

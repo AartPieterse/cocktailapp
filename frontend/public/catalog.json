@@ -1,5 +1,5 @@
 {
-  "version": "eede9b817279",
+  "version": "dd514b36bccd",
   "schemaVersion": 2,
   "generatedFrom": "iba-cocktails-seed.json",
   "locale": "en",
@@ -2307,9 +2307,9 @@
         {
           "ingredientId": "creme-de-cacao",
           "name": "Crème de Cacao",
+          "call": "Brown Crème de Cacao",
           "amount": 30,
-          "unit": "ml",
-          "note": "Brown"
+          "unit": "ml"
         },
         {
           "ingredientId": "cream",
@@ -2413,7 +2413,7 @@
           "call": "Lime, cut into wedges",
           "amount": 1,
           "unit": "piece",
-          "note": "in partjes gesneden, gemuddeld"
+          "note": "muddled"
         },
         {
           "ingredientId": "sugar",
@@ -4022,16 +4022,16 @@
         {
           "ingredientId": "creme-de-cacao",
           "name": "Crème de Cacao",
+          "call": "White Crème de Cacao",
           "amount": 20,
-          "unit": "ml",
-          "note": "White"
+          "unit": "ml"
         },
         {
           "ingredientId": "creme-de-menthe",
           "name": "Crème de Menthe",
+          "call": "Green Crème de Menthe",
           "amount": 20,
-          "unit": "ml",
-          "note": "Green"
+          "unit": "ml"
         },
         {
           "ingredientId": "cream",
@@ -4967,8 +4967,7 @@
           "name": "Orgeat",
           "call": "Orgeat (Almond Syrup)",
           "amount": 15,
-          "unit": "ml",
-          "note": "Almond"
+          "unit": "ml"
         },
         {
           "ingredientId": "lime-juice",
@@ -5726,7 +5725,7 @@
           "name": "Red Wine",
           "amount": 15,
           "unit": "ml",
-          "note": "Shiraz or Malbech"
+          "note": "Shiraz or Malbec"
         }
       ],
       "glass": "rocks",
@@ -6189,7 +6188,7 @@
           "call": "Fresh Ginger",
           "amount": 2,
           "unit": "piece",
-          "note": "in dunne plakjes, gemuddeld"
+          "note": "thinly sliced, muddled"
         }
       ],
       "glass": "rocks",
@@ -7108,15 +7107,13 @@
           "ingredientId": "orange",
           "name": "Orange",
           "amount": 0.5,
-          "unit": "slice",
-          "note": "wheel"
+          "unit": "slice"
         },
         {
           "ingredientId": "lemon",
           "name": "Lemon",
           "amount": 0.5,
-          "unit": "slice",
-          "note": "wheel"
+          "unit": "slice"
         }
       ],
       "glass": "mug",
@@ -7429,7 +7426,7 @@
           "call": "Red Chili Pepper",
           "amount": 2,
           "unit": "piece",
-          "note": "in dunne plakjes"
+          "note": "thinly sliced"
         }
       ],
       "glass": "coupe",
@@ -7804,7 +7801,7 @@
           "name": "Fresh Lime Juice",
           "amount": 30,
           "unit": "ml",
-          "note": "Persiano"
+          "note": "Persian lime"
         },
         {
           "ingredientId": "agave-syrup",
