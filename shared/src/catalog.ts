@@ -159,15 +159,23 @@ export interface CatalogTranslations {
       variations?: Record<string, { name?: string; description?: string }>;
     }
   >;
+  /**
+   * A recipe line's `call` wording, keyed by the canonical (English) `call` string verbatim:
+   * `{ 'Sugar Syrup': 'Suikersiroop' }`. A line has no id of its own and its `ingredientId` is not
+   * unique within a recipe (a Zombie has three rum lines), so the wording itself is the key. The
+   * same English wording therefore reads the same in every recipe. Optional: a line whose `call`
+   * has no entry keeps its canonical wording.
+   */
+  calls?: Record<string, string>;
 }
 
 /**
  * Apply an id-keyed translation overlay on top of the canonical (English) catalog, returning a new,
- * translated catalog. Names/description/instructions/notes/garnish are overlaid where a translation
- * exists; anything untranslated falls back to canonical. The ids, matching, and `version` are
- * unchanged — only display strings move — so translating the WHOLE catalog once (then sorting/
- * matching on it) keeps sort order and `missing[]` names in the display language without touching
- * `computeMakeable`.
+ * translated catalog. Names/description/instructions/notes/garnish, and each line's `call`
+ * wording, are overlaid where a translation exists; anything untranslated falls back to canonical.
+ * The ids, matching, and `version` are unchanged (only display strings move), so translating the
+ * WHOLE catalog once (then sorting/matching on it) keeps sort order and `missing[]` names in the
+ * display language without touching `computeMakeable`.
  *
  * Safety: if the overlay's `version` doesn't match the catalog it is applied to, the overlay is
  * ignored and the canonical catalog is returned unchanged (a stale overlay never corrupts display).
@@ -182,15 +190,24 @@ export function applyCatalogTranslations(
     return t?.name ? { ...ing, name: t.name } : ing;
   });
   // The base display name per id, so a cocktail line's denormalized `name` (and thus `missing[]`)
-  // reads in the display language too. The recipe-specific `call` wording is left untouched.
+  // reads in the display language too.
   const nameById = new Map(ingredients.map((i) => [i.id, i.name]));
+  // The recipe-specific `call` wording, keyed by its canonical text. A Map, not an index into the
+  // plain object, so a call that happens to read like an Object.prototype key can never match one.
+  const callByCanonical = new Map(Object.entries(translations.calls ?? {}));
   const cocktails = catalog.cocktails.map((ck) => {
     const t = translations.cocktails[ck.id];
     const lines = ck.ingredients.map((line) => {
       const translated = nameById.get(line.ingredientId);
-      return translated && translated !== line.name
-        ? { ...line, name: translated }
-        : line;
+      const call = line.call ? callByCanonical.get(line.call) : undefined;
+      const renamed = translated && translated !== line.name;
+      const recalled = call && call !== line.call;
+      if (!renamed && !recalled) return line;
+      return {
+        ...line,
+        ...(renamed ? { name: translated } : {}),
+        ...(recalled ? { call } : {}),
+      };
     });
     // Overlay each variation's name/description by key; anything untranslated stays canonical.
     const variations = ck.variations?.map((v) => {

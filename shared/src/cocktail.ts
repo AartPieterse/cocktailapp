@@ -20,7 +20,8 @@ export interface CocktailIngredient {
   name: string;
   /**
    * The recipe's verbatim wording for this line ("London Dry Gin", "Sugar Syrup"). The detail screen
-   * shows `call ?? name`; matching still happens on the base `ingredientId`.
+   * shows `call ?? name`; matching still happens on the base `ingredientId`. In Dutch the wording
+   * comes from the overlay's `calls`, keyed by this canonical string (`applyCatalogTranslations`).
    */
   call?: string;
   /** Amount the recipe calls for. Optional — top-up / decorative lines carry no number. */

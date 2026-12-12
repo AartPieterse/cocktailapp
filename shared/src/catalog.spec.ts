@@ -216,6 +216,97 @@ describe('applyCatalogTranslations', () => {
     expect(v.swaps).toEqual([{ fromId: 'cachaca', toId: 'vodka' }]);
   });
 
+  describe('line calls', () => {
+    /** Two drinks sharing one wording, a drink with two lines on one base, and a call with no entry. */
+    function callCatalog(): Catalog {
+      const content = buildCatalog(
+        [
+          { id: 'white-rum', name: 'White Rum', category: 'spirit' },
+          { id: 'dark-rum', name: 'Dark Rum', category: 'spirit' },
+          { id: 'simple-syrup', name: 'Simple Syrup', category: 'syrup' },
+          { id: 'lime-juice', name: 'Fresh Lime Juice', category: 'juice' },
+        ],
+        [
+          {
+            id: 'daiquiri',
+            name: 'Daiquiri',
+            ingredients: [
+              { name: 'White Rum', call: 'White Cuban Rum', amount: 60, unit: 'ml' },
+              { name: 'Fresh Lime Juice', amount: 20, unit: 'ml' },
+              { name: 'Simple Syrup', call: 'Sugar Syrup', amount: 15, unit: 'ml' },
+            ],
+          },
+          {
+            id: 'zombie',
+            name: 'Zombie',
+            ingredients: [
+              { name: 'Dark Rum', call: 'Jamaican Dark Rum', amount: 45, unit: 'ml' },
+              { name: 'Dark Rum', call: 'Demerara Rum', amount: 30, unit: 'ml' },
+              { name: 'Simple Syrup', call: 'Sugar Syrup', amount: 10, unit: 'ml' },
+              { name: 'White Rum', call: 'constructor', amount: 5, unit: 'ml' },
+            ],
+          },
+        ],
+      );
+      return { version: 'v1', schemaVersion: 1, generatedFrom: 't', locale: 'en', ...content };
+    }
+    const overlay: CatalogTranslations = {
+      version: 'v1',
+      ingredients: { 'white-rum': { name: 'Witte rum' }, 'simple-syrup': { name: 'Suikersiroop' } },
+      cocktails: {},
+      calls: {
+        'White Cuban Rum': 'Witte Cubaanse rum',
+        'Sugar Syrup': 'Suikersiroop',
+        'Jamaican Dark Rum': 'Donkere Jamaicaanse rum',
+        'Demerara Rum': 'Demerara-rum',
+      },
+    };
+    const lines = (cat: Catalog, id: string) => cat.cocktails.find((c) => c.id === id)!.ingredients;
+
+    it('overlays each line call by its canonical wording, the same in every recipe', () => {
+      const out = applyCatalogTranslations(callCatalog(), overlay);
+      expect(lines(out, 'daiquiri').map((l) => l.call)).toEqual([
+        'Witte Cubaanse rum',
+        undefined,
+        'Suikersiroop',
+      ]);
+      expect(lines(out, 'zombie')[2].call).toBe('Suikersiroop');
+    });
+
+    it('tells apart two lines on the same base, which an ingredientId key could not', () => {
+      const [jamaican, demerara] = lines(applyCatalogTranslations(callCatalog(), overlay), 'zombie');
+      expect(jamaican).toMatchObject({ ingredientId: 'dark-rum', call: 'Donkere Jamaicaanse rum' });
+      expect(demerara).toMatchObject({ ingredientId: 'dark-rum', call: 'Demerara-rum' });
+    });
+
+    it('keeps the canonical call where the overlay has no entry, never a prototype key', () => {
+      const out = applyCatalogTranslations(callCatalog(), overlay);
+      expect(lines(out, 'zombie')[3].call).toBe('constructor');
+      expect(lines(out, 'zombie')[3].name).toBe('Witte rum');
+    });
+
+    it('moves only display text: ids and matching stay canonical', () => {
+      const cat = callCatalog();
+      const out = applyCatalogTranslations(cat, overlay);
+      expect(lines(out, 'daiquiri').map((l) => l.ingredientId)).toEqual(
+        lines(cat, 'daiquiri').map((l) => l.ingredientId),
+      );
+      expect(computeMakeable(out.cocktails, ['white-rum', 'simple-syrup'], 1).map((r) => r.cocktail.id)).toEqual(
+        computeMakeable(cat.cocktails, ['white-rum', 'simple-syrup'], 1).map((r) => r.cocktail.id),
+      );
+      // The input catalog is not mutated: English stays exactly as it was.
+      expect(lines(cat, 'daiquiri')[0].call).toBe('White Cuban Rum');
+    });
+
+    it('leaves every call English when the overlay is stale or carries no calls', () => {
+      const stale = applyCatalogTranslations(callCatalog(), { ...overlay, version: 'nope' });
+      expect(lines(stale, 'daiquiri')[2].call).toBe('Sugar Syrup');
+      const { calls: _calls, ...withoutCalls } = overlay;
+      const bare = applyCatalogTranslations(callCatalog(), withoutCalls);
+      expect(lines(bare, 'daiquiri')[2]).toMatchObject({ name: 'Suikersiroop', call: 'Sugar Syrup' });
+    });
+  });
+
   // Regression: the overlay used to be index-aligned, so inserting a variation above a translated
   // one silently moved its Dutch text onto the wrong drink. Keys make that impossible.
   it('keeps each variation its own Dutch text when the array is reordered', () => {
