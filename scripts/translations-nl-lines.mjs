@@ -37,6 +37,7 @@ export const NL_CALLS = {
   'Amber Jamaican Rum': 'Amberkleurige Jamaicaanse rum',
   'Amontillado Sherry': 'Amontillado sherry',
   Angostura: 'Angostura',
+  'Amargo bitters': 'Amargo bitters',
   'Aromatic Bitters': 'Aromatische bitters',
   Baileys: 'Baileys',
   'Blackstrap Rum': 'Blackstrap rum',

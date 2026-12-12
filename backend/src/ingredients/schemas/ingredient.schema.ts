@@ -42,6 +42,10 @@ export class Ingredient {
   @Prop({ type: [String], default: undefined })
   substitutes?: string[];
 
+  /** The stock item this one is made from (`espresso`.madeFrom = `coffee`) — always applied. */
+  @Prop({ type: String, required: false })
+  madeFrom?: string;
+
   /** Folded spellings & brand names, kept for the search box. */
   @Prop({ type: [String], default: undefined })
   aliases?: string[];

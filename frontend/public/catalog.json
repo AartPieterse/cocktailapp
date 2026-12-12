@@ -1,10 +1,10 @@
 {
-  "version": "dd514b36bccd",
+  "version": "1c0c1f82411d",
   "schemaVersion": 2,
   "generatedFrom": "iba-cocktails-seed.json",
   "locale": "en",
   "counts": {
-    "ingredients": 126,
+    "ingredients": 130,
     "cocktails": 148
   },
   "ingredients": [
@@ -119,7 +119,7 @@
     {
       "id": "basil",
       "name": "Basil",
-      "category": "garnish",
+      "category": "produce",
       "isStaple": false,
       "aliases": [
         "Italian Basil"
@@ -145,12 +145,6 @@
         "Vermouth Bianco"
       ],
       "abv": 15
-    },
-    {
-      "id": "black-pepper",
-      "name": "Black pepper",
-      "category": "seasoning",
-      "isStaple": false
     },
     {
       "id": "bourbon",
@@ -230,6 +224,15 @@
       "isStaple": true
     },
     {
+      "id": "celery",
+      "name": "Celery",
+      "category": "produce",
+      "isStaple": false,
+      "aliases": [
+        "Celery Stick"
+      ]
+    },
+    {
       "id": "celery-salt",
       "name": "Celery Salt",
       "category": "seasoning",
@@ -258,7 +261,7 @@
     {
       "id": "chili-pepper",
       "name": "Chili Pepper",
-      "category": "garnish",
+      "category": "produce",
       "isStaple": false,
       "aliases": [
         "Red Chili Pepper",
@@ -531,9 +534,7 @@
       "name": "Espresso",
       "category": "other",
       "isStaple": false,
-      "substitutes": [
-        "coffee"
-      ],
+      "madeFrom": "coffee",
       "aliases": [
         "Strong Espresso"
       ]
@@ -560,6 +561,16 @@
       "category": "liqueur",
       "isStaple": false,
       "abv": 20
+    },
+    {
+      "id": "berries",
+      "name": "Fresh Berries",
+      "category": "produce",
+      "isStaple": false,
+      "aliases": [
+        "Blackberries",
+        "Raspberries"
+      ]
     },
     {
       "id": "lemon-juice",
@@ -614,7 +625,7 @@
     {
       "id": "ginger",
       "name": "Ginger",
-      "category": "garnish",
+      "category": "produce",
       "isStaple": false,
       "aliases": [
         "Fresh Ginger",
@@ -653,6 +664,12 @@
         "Grand Marnier Cordon Rouge"
       ],
       "abv": 40
+    },
+    {
+      "id": "grapefruit",
+      "name": "Grapefruit",
+      "category": "produce",
+      "isStaple": false
     },
     {
       "id": "grapefruit-juice",
@@ -783,7 +800,7 @@
     {
       "id": "lemon",
       "name": "Lemon",
-      "category": "garnish",
+      "category": "produce",
       "isStaple": false,
       "substitutes": [
         "lemon-juice"
@@ -808,6 +825,12 @@
         "Lillet"
       ],
       "abv": 17
+    },
+    {
+      "id": "lime",
+      "name": "Lime",
+      "category": "produce",
+      "isStaple": false
     },
     {
       "id": "limoncello",
@@ -851,7 +874,7 @@
     {
       "id": "mint",
       "name": "Mint",
-      "category": "garnish",
+      "category": "produce",
       "isStaple": false,
       "aliases": [
         "Fresh Mint Sprigs",
@@ -866,9 +889,18 @@
       "isStaple": true
     },
     {
+      "id": "olive",
+      "name": "Olive",
+      "category": "garnish",
+      "isStaple": false,
+      "aliases": [
+        "Green Olive"
+      ]
+    },
+    {
       "id": "orange",
       "name": "Orange",
-      "category": "garnish",
+      "category": "produce",
       "isStaple": false,
       "substitutes": [
         "orange-juice"
@@ -898,9 +930,9 @@
       ]
     },
     {
-      "id": "passion-fruit-juice",
-      "name": "Passion fruit juice",
-      "category": "juice",
+      "id": "passion-fruit",
+      "name": "Passion Fruit",
+      "category": "produce",
       "isStaple": false
     },
     {
@@ -919,7 +951,10 @@
       "id": "passion-fruit-puree",
       "name": "Passion Fruit Purée",
       "category": "juice",
-      "isStaple": false
+      "isStaple": false,
+      "aliases": [
+        "Passion Fruit Juice"
+      ]
     },
     {
       "id": "passion-fruit-syrup",
@@ -955,7 +990,10 @@
       "id": "pepper",
       "name": "Pepper",
       "category": "seasoning",
-      "isStaple": false
+      "isStaple": false,
+      "aliases": [
+        "Black Pepper"
+      ]
     },
     {
       "id": "pernod",
@@ -982,7 +1020,7 @@
     {
       "id": "pineapple",
       "name": "Pineapple",
-      "category": "garnish",
+      "category": "produce",
       "isStaple": false,
       "aliases": [
         "Pineapple Chunks"
@@ -1405,6 +1443,12 @@
           "name": "Water",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -1506,6 +1550,18 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "splash"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -1586,6 +1642,12 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "splash"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "wine",
@@ -1708,6 +1770,12 @@
           "name": "Water",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "collins",
@@ -1756,6 +1824,13 @@
           "name": "Crème de Violette",
           "amount": 1,
           "unit": "barspoon"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -1944,6 +2019,16 @@
           "name": "Fresh Orange Juice",
           "amount": 22.5,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish",
+          "alternativeIds": [
+            "orange"
+          ]
         }
       ],
       "glass": "coupe",
@@ -2180,6 +2265,19 @@
           "unit": "dash",
           "optional": true,
           "role": "seasoning"
+        },
+        {
+          "ingredientId": "celery",
+          "name": "Celery",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -2229,6 +2327,19 @@
           "call": "Sweet Red Vermouth",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -2275,6 +2386,20 @@
           "name": "Crème de Mûre",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "berries",
+          "name": "Fresh Berries",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -2317,6 +2442,12 @@
           "call": "Fresh Cream",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "nutmeg",
+          "name": "Nutmeg",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -2377,6 +2508,21 @@
           "call": "Aromatic Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish",
+          "alternativeIds": [
+            "lemon"
+          ]
+        },
+        {
+          "ingredientId": "sugar",
+          "name": "Sugar",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -2482,6 +2628,12 @@
           "name": "Water",
           "amount": 50,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -2602,6 +2754,12 @@
           "name": "Campari",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -2649,6 +2807,18 @@
           "name": "Orange Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -2696,6 +2866,12 @@
           "name": "Water",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -2753,6 +2929,18 @@
           "call": "Sugar Cube",
           "amount": 1,
           "unit": "piece"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "flute",
@@ -2801,6 +2989,18 @@
           "name": "Falernum",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "mint",
+          "name": "Mint",
+          "unit": "sprig",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "nutmeg",
+          "name": "Nutmeg",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -2845,6 +3045,12 @@
           "name": "Honey Syrup",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "mug",
@@ -2892,6 +3098,12 @@
           "amount": 3,
           "unit": "drop",
           "optional": true
+        },
+        {
+          "ingredientId": "berries",
+          "name": "Fresh Berries",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -2946,6 +3158,12 @@
           "name": "Absinthe",
           "amount": 1,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -3007,6 +3225,12 @@
           "name": "Cranberry Juice",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -3049,6 +3273,12 @@
           "name": "Fresh Lime Juice",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "grapefruit",
+          "name": "Grapefruit",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -3091,6 +3321,12 @@
           "name": "Fresh Lime Juice",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -3168,6 +3404,12 @@
           "name": "Ginger Beer",
           "amount": 100,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -3222,6 +3464,12 @@
           "name": "Honey Syrup",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "passion-fruit",
+          "name": "Passion Fruit",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -3258,6 +3506,15 @@
           "name": "Dry Vermouth",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish",
+          "alternativeIds": [
+            "olive"
+          ]
         }
       ],
       "glass": "martini",
@@ -3491,11 +3748,17 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "coffee",
-          "name": "Coffee",
+          "ingredientId": "espresso",
+          "name": "Espresso",
           "call": "Fresh Espresso",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -3705,6 +3968,12 @@
           "name": "Pineapple Juice",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -3739,6 +4008,12 @@
           "name": "Fresh Orange Juice",
           "amount": 120,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -3908,6 +4183,12 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "splash"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -3952,6 +4233,12 @@
           "name": "Ginger Beer",
           "amount": 150,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -3995,6 +4282,12 @@
           "name": "Fresh Lime Juice",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -4039,6 +4332,13 @@
           "call": "Fresh Cream",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "mint",
+          "name": "Mint",
+          "unit": "sprig",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -4082,6 +4382,12 @@
           "name": "Fernet Branca",
           "amount": 7.5,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -4172,6 +4478,12 @@
           "name": "Fresh Orange Juice",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -4216,6 +4528,12 @@
           "amount": 1,
           "unit": "dash",
           "optional": true
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -4359,6 +4677,12 @@
           "name": "Ginger",
           "amount": 1,
           "unit": "slice"
+        },
+        {
+          "ingredientId": "pineapple",
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "mug",
@@ -4566,6 +4890,18 @@
           "name": "Soda Water",
           "amount": 60,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "collins",
@@ -4622,6 +4958,12 @@
           "call": "Demerara Sugar Syrup",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "pineapple",
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -4753,6 +5095,12 @@
           "name": "Fresh Lemon Juice",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "sugar",
+          "name": "Sugar",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -4801,6 +5149,12 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -4917,6 +5271,13 @@
           "name": "Cola",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -4980,6 +5341,24 @@
           "name": "Simple Syrup",
           "amount": 7.5,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "pineapple",
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "mint",
+          "name": "Mint",
+          "unit": "sprig",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "martini",
@@ -5064,6 +5443,12 @@
           "name": "Angostura Bitters",
           "amount": 1,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -5106,6 +5491,13 @@
           "call": "Freshly Squeezed Lime Juice",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "salt",
+          "name": "Salt",
+          "unit": "pinch",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -5168,6 +5560,12 @@
           "name": "Orange Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -5282,6 +5680,13 @@
           "call": "Prosecco",
           "amount": 75,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "flute",
@@ -5451,6 +5856,12 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -5538,6 +5949,12 @@
           "name": "Fresh Lime Juice",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -5624,6 +6041,12 @@
           "call": "Sweet Red Vermouth",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -5726,6 +6149,21 @@
           "amount": 15,
           "unit": "ml",
           "note": "Shiraz or Malbec"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish",
+          "alternativeIds": [
+            "orange"
+          ]
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -5892,6 +6330,18 @@
           "amount": 2,
           "unit": "dash",
           "optional": true
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -5998,6 +6448,12 @@
           "call": "Pink Grapefruit Soda",
           "amount": 100,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -6108,8 +6564,8 @@
       ],
       "ingredients": [
         {
-          "ingredientId": "passion-fruit-juice",
-          "name": "Passion fruit juice",
+          "ingredientId": "passion-fruit-puree",
+          "name": "Passion Fruit Purée",
           "amount": 60,
           "unit": "ml"
         },
@@ -6130,6 +6586,12 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "ingredientId": "passion-fruit",
+          "name": "Passion Fruit",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -6277,6 +6739,18 @@
           "name": "Pineapple Juice",
           "amount": 50,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "pineapple",
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "hurricane",
@@ -6325,7 +6799,6 @@
         {
           "ingredientId": "mint",
           "name": "Mint",
-          "amount": 1,
           "unit": "sprig",
           "role": "garnish"
         }
@@ -6437,6 +6910,13 @@
           "call": "Raw Egg White",
           "amount": 1,
           "unit": "piece"
+        },
+        {
+          "ingredientId": "angostura-bitters",
+          "name": "Angostura Bitters",
+          "call": "Amargo bitters",
+          "unit": "dash",
+          "role": "garnish"
         }
       ],
       "glass": "wine",
@@ -6477,6 +6957,12 @@
           "name": "Sugar Cane Juice",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "mug",
@@ -6534,6 +7020,12 @@
           "call": "Champagne (on the side)",
           "amount": 50,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "passion-fruit",
+          "name": "Passion Fruit",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -6574,6 +7066,12 @@
           "name": "Egg Yolk",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "nutmeg",
+          "name": "Nutmeg",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -6623,6 +7121,12 @@
           "amount": 2,
           "unit": "drop",
           "optional": true
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -6744,6 +7248,12 @@
           "name": "Egg White",
           "amount": 1,
           "unit": "piece"
+        },
+        {
+          "ingredientId": "berries",
+          "name": "Fresh Berries",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -6794,6 +7304,12 @@
           "name": "Absinthe",
           "amount": 7.5,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -6834,7 +7350,6 @@
         {
           "ingredientId": "maraschino-cherry",
           "name": "Maraschino cherry",
-          "amount": 1,
           "unit": "piece",
           "role": "garnish"
         }
@@ -6890,6 +7405,19 @@
           "name": "Sparkling Wine",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "ingredientId": "berries",
+          "name": "Fresh Berries",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -6924,6 +7452,12 @@
           "name": "Drambuie",
           "amount": 25,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -6973,6 +7507,12 @@
           "name": "Peychaud's Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -7013,6 +7553,18 @@
           "name": "Grapefruit Juice",
           "amount": 30,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -7059,6 +7611,12 @@
           "name": "Cranberry Juice",
           "amount": 40,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -7114,6 +7672,12 @@
           "name": "Lemon",
           "amount": 0.5,
           "unit": "slice"
+        },
+        {
+          "ingredientId": "berries",
+          "name": "Fresh Berries",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "mug",
@@ -7154,7 +7718,6 @@
         {
           "ingredientId": "maraschino-cherry",
           "name": "Maraschino cherry",
-          "amount": 1,
           "unit": "piece",
           "role": "garnish"
         }
@@ -7269,6 +7832,18 @@
           "name": "Angostura Bitters",
           "amount": 1,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "pineapple",
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "hurricane",
@@ -7463,6 +8038,13 @@
           "call": "White Crème de Menthe",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "mint",
+          "name": "Mint",
+          "unit": "sprig",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "martini",
@@ -7568,6 +8150,19 @@
           "name": "Ginger Beer",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "ingredientId": "mint",
+          "name": "Mint",
+          "unit": "sprig",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "optional": true,
+          "role": "garnish"
         }
       ],
       "glass": "collins",
@@ -7604,6 +8199,12 @@
           "name": "Grenadine",
           "amount": 20,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -7646,6 +8247,12 @@
           "name": "Grenadine",
           "amount": 15,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -7719,6 +8326,18 @@
           "name": "Angostura Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "pineapple",
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -7767,6 +8386,12 @@
           "name": "Angostura Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "martini",
@@ -7809,6 +8434,12 @@
           "amount": 30,
           "unit": "ml",
           "note": "1/2 Water + 1/2 Agave Nectar"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -7910,6 +8541,18 @@
           "name": "Orange Bitters",
           "amount": 3,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "martini",
@@ -7967,6 +8610,12 @@
           "amount": 10,
           "unit": "ml",
           "optional": true
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -8010,6 +8659,12 @@
           "name": "Lillet Blanc",
           "amount": 7.5,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -8054,6 +8709,12 @@
           "name": "Cream",
           "amount": 50,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "nutmeg",
+          "name": "Nutmeg",
+          "unit": "pinch",
+          "role": "garnish"
         }
       ],
       "glass": "mug",
@@ -8111,6 +8772,18 @@
           "name": "Peychaud's Bitters",
           "amount": 2,
           "unit": "dash"
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "coupe",
@@ -8153,6 +8826,12 @@
           "name": "Fresh Lime Juice",
           "amount": 10,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "pineapple",
+          "name": "Pineapple",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "hurricane",
@@ -8267,11 +8946,23 @@
           "role": "seasoning"
         },
         {
-          "ingredientId": "black-pepper",
-          "name": "Black pepper",
+          "ingredientId": "pepper",
+          "name": "Pepper",
           "amount": 1,
           "unit": "pinch",
           "role": "seasoning"
+        },
+        {
+          "ingredientId": "celery",
+          "name": "Celery",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "lemon",
+          "name": "Lemon",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -8331,6 +9022,12 @@
           "name": "Soda Water",
           "amount": 1,
           "unit": "topup"
+        },
+        {
+          "ingredientId": "lime",
+          "name": "Lime",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -8382,6 +9079,12 @@
           "name": "Grapefruit Soda",
           "amount": 100,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "grapefruit",
+          "name": "Grapefruit",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "highball",
@@ -8434,6 +9137,18 @@
           "amount": 20,
           "unit": "ml",
           "optional": true
+        },
+        {
+          "ingredientId": "orange",
+          "name": "Orange",
+          "unit": "piece",
+          "role": "garnish"
+        },
+        {
+          "ingredientId": "maraschino-cherry",
+          "name": "Maraschino cherry",
+          "unit": "piece",
+          "role": "garnish"
         }
       ],
       "glass": "rocks",
@@ -8577,6 +9292,12 @@
           "name": "Pernod",
           "amount": 6,
           "unit": "drop"
+        },
+        {
+          "ingredientId": "mint",
+          "name": "Mint",
+          "unit": "sprig",
+          "role": "garnish"
         }
       ],
       "glass": "highball",

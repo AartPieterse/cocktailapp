@@ -31,6 +31,15 @@ export interface Ingredient {
    * two-way swap). Used sparingly, e.g. NOT sweet/dry vermouth. Ignored by a line marked `exact`.
    */
   substitutes?: string[];
+  /**
+   * The stock item this ingredient is made from (`espresso`.madeFrom = `coffee`): whoever owns that
+   * one can make this one without buying anything else. Unlike `parentId`/`substitutes` this is not
+   * a swap the user opts into — it is a fact about the cupboard, so `expandCabinet` always applies
+   * it. The ingredient keeps its own id, recipe lines and catalog entry; it just has no tile of its
+   * own in the wizard or Mijn bar, because ticking its stock item already covers it. One level
+   * only: a stock item is never itself made from something. See `stock.ts`.
+   */
+  madeFrom?: string;
   /** Folded spellings & brand names, kept for the search box ("Sugar Syrup", "Smirnoff Vodka"). */
   aliases?: string[];
   /**

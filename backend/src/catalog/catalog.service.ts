@@ -42,6 +42,7 @@ export class CatalogService {
       isStaple: d.isStaple,
       parentId: d.parentId,
       substitutes: d.substitutes,
+      madeFrom: d.madeFrom,
       aliases: d.aliases,
       abv: d.abv,
     }));
