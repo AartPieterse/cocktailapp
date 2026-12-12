@@ -6,6 +6,7 @@ import { DRINK_FAMILY_LABELS, type DrinkFamily } from '@cocktailapp/shared';
 import { encode } from 'uqr';
 import { LanguageService } from '../core/language.service';
 import { MakeableStore } from '../core/makeable.store';
+import { BackLink } from '../shared/back-link/back-link';
 import { GlassArt } from '../shared/glass-art/glass-art';
 import { glassSpecFor } from '../shared/cocktail-visual';
 import { MENU_LONG, MENU_TITLE_MAX, buildMenuUrl, groupByFamily, menuKey } from './menu-link';
@@ -59,13 +60,10 @@ export function qrPath(text: string): { size: number; d: string } {
  */
 @Component({
   selector: 'app-menu-host',
-  imports: [RouterLink, MatIconModule, GlassArt],
+  imports: [RouterLink, MatIconModule, BackLink, GlassArt],
   template: `
     <div class="page">
-      <a class="back" routerLink="/bar">
-        <mat-icon aria-hidden="true">arrow_back</mat-icon>
-        {{ g().backToBar }}
-      </a>
+      <a appBackLink routerLink="/bar">{{ g().backToBar }}</a>
       <header class="head">
         <h1>{{ g().hostTitle }}</h1>
         <p class="lede">{{ g().hostIntro }}</p>
@@ -164,7 +162,7 @@ export function qrPath(text: string): { size: number; d: string } {
           <section class="pick" [attr.aria-label]="g().pickLabel">
             <div class="pick-head">
               <span class="tally">{{ g().onMenu(tickedKeys().length, items().length) }}</span>
-              <button type="button" class="link-btn" (click)="toggleAll()">
+              <button type="button" class="link-btn hit" (click)="toggleAll()">
                 {{ allTicked() ? g().untickAll : g().tickAll }}
               </button>
             </div>
@@ -200,28 +198,13 @@ export function qrPath(text: string): { size: number; d: string } {
   `,
   styles: `
     .page {
-      padding-top: 28px;
+      padding-top: 16px;
       padding-bottom: 24px;
       animation: rise 0.45s ease both;
     }
-    .back {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font: 600 0.813rem var(--font-body);
-      color: var(--muted);
-    }
-    .back:hover {
-      color: var(--accent);
-    }
-    .back mat-icon {
-      font-size: 18px;
-      width: 18px;
-      height: 18px;
-    }
     .head {
       border-bottom: 2px solid var(--ink);
-      padding: 14px 0 16px;
+      padding: 0 0 16px;
     }
     .head h1 {
       font-size: var(--step-4);
@@ -276,6 +259,7 @@ export function qrPath(text: string): { size: number; d: string } {
     .field input {
       width: 100%;
       box-sizing: border-box;
+      min-height: 44px;
       padding: 11px 14px;
       border: 1px solid var(--hairline);
       border-radius: 12px;
@@ -341,6 +325,7 @@ export function qrPath(text: string): { size: number; d: string } {
       align-items: center;
       justify-content: center;
       gap: 6px;
+      min-height: 44px;
       border-radius: var(--radius-pill);
       padding: 11px 18px;
       font: 600 0.875rem var(--font-body);
@@ -417,14 +402,23 @@ export function qrPath(text: string): { size: number; d: string } {
       border-radius: var(--radius);
       cursor: pointer;
       transition:
-        opacity 0.15s ease,
+        background-color 0.15s ease,
         border-color 0.15s ease;
     }
     .row:hover {
       border-color: color-mix(in srgb, var(--accent) 50%, var(--hairline));
     }
+    /* Unticked: the checkbox says so; the row only steps back. It sinks to the page colour and its
+       name to muted grey, both still above 4.5:1. Only the drawing fades: it carries no text. */
     .row.off {
-      opacity: 0.55;
+      background: var(--bg);
+      border-color: var(--hairline-soft);
+    }
+    .row.off .name {
+      color: var(--muted);
+    }
+    .row.off .glass {
+      opacity: 0.4;
     }
     .row input {
       flex: none;
@@ -438,6 +432,7 @@ export function qrPath(text: string): { size: number; d: string } {
       flex: none;
       width: 34px;
       height: 42px;
+      transition: opacity 0.15s ease;
     }
     .text {
       min-width: 0;
