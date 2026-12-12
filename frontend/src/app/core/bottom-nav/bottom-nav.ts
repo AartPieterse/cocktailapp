@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { LanguageService } from '../language.service';
+import { NavTab, TECHNIQUE_TAB_ALSO } from '../nav-tab/nav-tab';
 
 /**
  * Fixed bottom tab bar for narrow screens (native-app feel for the installed PWA). Hidden on
@@ -14,23 +15,24 @@ import { LanguageService } from '../language.service';
  */
 @Component({
   selector: 'app-bottom-nav',
-  imports: [RouterLink, RouterLinkActive, MatIconModule],
+  imports: [RouterLink, MatIconModule, NavTab],
   template: `
     <nav class="bar" [attr.aria-label]="lang.t().nav.menu">
-      <a routerLink="/ontdek" routerLinkActive="active">
+      <a routerLink="/ontdek" appNavTab>
         <mat-icon>explore</mat-icon>
         <span>{{ lang.t().nav.discover }}</span>
       </a>
-      <a routerLink="/cocktails" routerLinkActive="active">
+      <a routerLink="/cocktails" appNavTab>
         <mat-icon>local_bar</mat-icon>
         <span>{{ lang.t().nav.cocktails }}</span>
       </a>
-      <a routerLink="/techniek" routerLinkActive="active">
+      <!-- The families are found from the Techniek page, so they light this tab too. -->
+      <a routerLink="/techniek" appNavTab [alsoActiveOn]="techniqueAlso">
         <mat-icon>school</mat-icon>
         <span>{{ lang.t().nav.technique }}</span>
       </a>
       <!-- Not exact: /bar/ingredienten and the wizard are part of Mijn bar too. -->
-      <a routerLink="/bar" routerLinkActive="active">
+      <a routerLink="/bar" appNavTab>
         <mat-icon>shelves</mat-icon>
         <span>{{ lang.t().nav.myBar }}</span>
       </a>
@@ -40,6 +42,8 @@ import { LanguageService } from '../language.service';
     .bar {
       display: none;
     }
+    /* Its height (64px plus the safe area) is --tab-bar-h in styles.scss: what parks above it
+       reads that, so change both together. */
     @media (max-width: 780px) {
       .bar {
         position: fixed;
@@ -85,4 +89,5 @@ import { LanguageService } from '../language.service';
 })
 export class BottomNav {
   protected readonly lang = inject(LanguageService);
+  protected readonly techniqueAlso = TECHNIQUE_TAB_ALSO;
 }

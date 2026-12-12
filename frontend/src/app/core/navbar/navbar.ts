@@ -9,11 +9,12 @@ import { ThemeService } from '../theme.service';
 import { PwaService } from '../pwa.service';
 import { AuthService } from '../auth/auth.service';
 import { AnalyticsService } from '../analytics.service';
+import { NavTab, TECHNIQUE_TAB_ALSO } from '../nav-tab/nav-tab';
 import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive, MatIconModule, MatTooltipModule],
+  imports: [RouterLink, RouterLinkActive, MatIconModule, MatTooltipModule, NavTab],
   template: `
     <header class="bar">
       <div class="container inner">
@@ -31,10 +32,12 @@ import { environment } from '../../../environments/environment';
 
         <!-- Desktop only: below 780px the same four links are the bottom tab bar (app-bottom-nav). -->
         <nav class="links">
-          <a routerLink="/ontdek" routerLinkActive="active">{{ lang.t().nav.discover }}</a>
-          <a routerLink="/cocktails" routerLinkActive="active">{{ lang.t().nav.cocktails }}</a>
-          <a routerLink="/techniek" routerLinkActive="active">{{ lang.t().nav.technique }}</a>
-          <a routerLink="/bar" routerLinkActive="active">{{ lang.t().nav.myBar }}</a>
+          <a routerLink="/ontdek" appNavTab>{{ lang.t().nav.discover }}</a>
+          <a routerLink="/cocktails" appNavTab>{{ lang.t().nav.cocktails }}</a>
+          <a routerLink="/techniek" appNavTab [alsoActiveOn]="techniqueAlso">{{
+            lang.t().nav.technique
+          }}</a>
+          <a routerLink="/bar" appNavTab>{{ lang.t().nav.myBar }}</a>
         </nav>
 
         <div class="actions">
@@ -249,6 +252,7 @@ export class Navbar {
   protected readonly lang = inject(LanguageService);
   protected readonly auth = inject(AuthService);
   protected readonly authEnabled = environment.authEnabled;
+  protected readonly techniqueAlso = TECHNIQUE_TAB_ALSO;
   private readonly cocktails = inject(CocktailService);
   private readonly router = inject(Router);
   private readonly analytics = inject(AnalyticsService);

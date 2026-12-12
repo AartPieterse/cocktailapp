@@ -13,6 +13,7 @@ import {
 import { AnalyticsService } from '../../core/analytics.service';
 import { CabinetService } from '../../core/cabinet.service';
 import { LanguageService } from '../../core/language.service';
+import { KeepDockClear } from '../../core/notice-dock/dock-clearance';
 import { CocktailService } from '../../services/cocktail.service';
 import { IngredientService } from '../../services/ingredient.service';
 import { IngredientChip } from '../../shared/ingredient-chip/ingredient-chip';
@@ -23,7 +24,7 @@ const CHIP_LIMIT = 8;
 
 @Component({
   selector: 'app-wizard',
-  imports: [IngredientChip],
+  imports: [IngredientChip, KeepDockClear],
   template: `
     <div class="stage">
       <div class="card">
@@ -85,7 +86,7 @@ const CHIP_LIMIT = 8;
           }
         </div>
 
-        <div class="card-foot">
+        <div class="card-foot" appKeepDockClear>
           <p class="payoff" aria-live="polite">{{ payoff() }}</p>
           <div class="actions">
             @if (current() > 0) {
@@ -216,11 +217,15 @@ const CHIP_LIMIT = 8;
       text-underline-offset: 3px;
     }
     /* Pinned to the bottom of the viewport while a long step scrolls, so the live count and the
-       "next" button are reachable without scrolling past 26 chips on a phone. */
+       "next" button are reachable without scrolling past 26 chips on a phone. Sticky, not fixed:
+       it stays in the flow, so at the end of the step it settles under the last chip instead of
+       covering it, and a short step needs no padding guessed for it. appKeepDockClear lifts the
+       toast and the update prompt above it. With no tab bar under it (a tablet), it keeps the
+       home indicator's safe area clear itself. */
     .card-foot {
       position: sticky;
       bottom: 0;
-      padding: 16px 32px 22px;
+      padding: 16px 32px calc(22px + env(safe-area-inset-bottom));
       margin-top: 16px;
       border-top: 1px solid var(--hairline-soft);
       background: var(--surface);
@@ -255,14 +260,16 @@ const CHIP_LIMIT = 8;
       background: var(--accent);
       color: #fff;
     }
-    /* The app's own fixed tab bar owns the bottom of a phone screen; the footer parks above it
-       rather than under it, and the card gets room to end above it too. */
+    /* The app's own fixed tab bar owns the bottom of a phone screen, safe area included; the
+       footer parks right on top of it rather than under it, and the card gets room to end above
+       it too. */
     @media (max-width: 780px) {
       .card-foot {
-        bottom: calc(60px + env(safe-area-inset-bottom));
+        bottom: calc(var(--tab-bar-h) + env(safe-area-inset-bottom));
+        padding-bottom: 22px;
       }
       .stage {
-        padding-bottom: calc(72px + env(safe-area-inset-bottom));
+        padding-bottom: calc(var(--tab-bar-h) + 8px + env(safe-area-inset-bottom));
       }
     }
     @media (max-width: 640px) {
@@ -282,7 +289,7 @@ const CHIP_LIMIT = 8;
         font-size: 1.5rem;
       }
       .card-foot {
-        padding: 12px 18px calc(16px + env(safe-area-inset-bottom));
+        padding: 12px 18px 16px;
         border-radius: 0 0 20px 20px;
       }
     }

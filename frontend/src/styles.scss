@@ -123,6 +123,12 @@ html {
   --radius-pill: 40px;
   --container: 1180px;
 
+  // The bottom tab bar's height on a phone (app-bottom-nav, up to 780px), not counting the safe
+  // area under it. Anything that parks above the tab bar (the notice dock, the wizard's action
+  // row, the footer's clearance) adds env(safe-area-inset-bottom) to this, so all of them move
+  // together if the bar ever changes.
+  --tab-bar-h: 64px;
+
   --font-body: 'Inter Variable', system-ui, -apple-system, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
 
@@ -212,9 +218,15 @@ html {
   box-sizing: border-box;
 }
 
-html,
-body {
+html {
   height: 100%;
+}
+
+// At least one screen tall, never exactly one: the navbar sticks within its containing block,
+// which is the body (app-layout and app-navbar are inline hosts). A body capped at 100% let the
+// bar scroll away after one screen of content.
+body {
+  min-height: 100%;
 }
 
 html {

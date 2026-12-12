@@ -390,7 +390,7 @@ export const COCKTAIL_ART: Readonly<Record<string, CocktailArt>> = {
   // A thick opaque ivory-cream slush that holds the straw upright, matte rather than glossy, and
   // the only frozen drink in this group; the fruit sits on the rim because nothing would sink into
   // it.
-  'pina-colada': { liquid: '#F6E8C9', fill: 0.72, cut: 'classic', ice: 'frozen-slush', fizz: 'none', foam: 'none', rim: 'none', clarity: 'opaque', inclusion: 'none', straw: 'straw', steam: false, garnishes: [{ type: 'pineapple-wedge', placement: 'rim', color: '#EFC24A' }, { type: 'cherry', placement: 'skewer', color: '#B3202C' }] },
+  'pina-colada': { liquid: '#FBF1D3', liquidBottom: '#F6DFA2', fill: 0.86, cut: 'classic', ice: 'none', fizz: 'none', foam: 'cream-float', rim: 'none', clarity: 'opaque', inclusion: 'none', straw: 'straw', steam: false, garnishes: [{ type: 'pineapple-wedge', placement: 'rim', color: '#EFC24A' }, { type: 'cherry', placement: 'rim', color: '#B3202C' }] },
   // A frosted highball packed to a crushed-ice dome, the golden pineapple-falernum liquid drawn up
   // through the ice rather than sitting under it, with a swizzle stick standing in it and a mint
   // bouquet on the crown.

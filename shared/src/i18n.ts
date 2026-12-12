@@ -44,7 +44,6 @@ export interface UiStrings {
   /** Brand + generic words reused across screens. */
   common: {
     appName: string;
-    tagline: string;
     cocktails: string;
     edit: string;
     delete: string;
@@ -136,6 +135,8 @@ export interface UiStrings {
     noMethod: string;
     notFound: string;
     allLessons: string;
+    /** Heading over the way into the families, under the lessons on the Techniek page. */
+    familiesHeading: string;
   };
   /**
    * Structural families — the template underneath a drink (sour, highball, spirit-forward…). One
@@ -234,8 +235,6 @@ export interface UiStrings {
   };
   /** Cocktail detail. */
   detail: {
-    /** The back link: it returns to wherever you came from, so it cannot name a page. */
-    back: string;
     garnishPrefix: string;
     /** Under the garnish heading: these lines never decide whether you can make the drink. */
     garnishNote: string;
@@ -243,8 +242,6 @@ export interface UiStrings {
     saveFavorite: string;
     print: string;
     edit: string;
-    /** Plain statement; the banner draws its own check icon, so no ✓ in the string. */
-    haveAll: string;
     youStillMiss: (names: string) => string;
     addToBar: string;
     ingredients: string;
@@ -481,7 +478,6 @@ function joinNames(names: readonly string[], and: string): string {
 const nl: UiStrings = {
   common: {
     appName: 'Barkaart',
-    tagline: 'wat kun je maken?',
     cocktails: 'Cocktails',
     edit: 'Bewerk',
     delete: 'Verwijder',
@@ -570,6 +566,7 @@ const nl: UiStrings = {
     noMethod: 'Geldt voor elk recept',
     notFound: 'Deze les bestaat niet.',
     allLessons: 'Alle lessen',
+    familiesHeading: 'De vorm van een drankje',
   },
   family: {
     eyebrow: 'De vorm',
@@ -656,14 +653,12 @@ const nl: UiStrings = {
     deleted: 'Cocktail verwijderd',
   },
   detail: {
-    back: 'Terug',
     garnishPrefix: 'Garnering',
     garnishNote: 'niet nodig om te maken',
     favorite: 'Favoriet',
     saveFavorite: 'Bewaar',
     print: 'Print',
     edit: 'Bewerk',
-    haveAll: 'Je hebt alles in huis',
     youStillMiss: (names) => `Je mist nog ${names}`,
     addToBar: '+ Toevoegen aan mijn bar',
     ingredients: 'Ingrediënten',
@@ -869,7 +864,6 @@ const nl: UiStrings = {
 const en: UiStrings = {
   common: {
     appName: 'Barkaart',
-    tagline: 'what can you make?',
     cocktails: 'Cocktails',
     edit: 'Edit',
     delete: 'Delete',
@@ -958,6 +952,7 @@ const en: UiStrings = {
     noMethod: 'Applies to every recipe',
     notFound: 'No such lesson.',
     allLessons: 'All lessons',
+    familiesHeading: 'The shape of a drink',
   },
   family: {
     eyebrow: 'The shape',
@@ -1043,14 +1038,12 @@ const en: UiStrings = {
     deleted: 'Cocktail deleted',
   },
   detail: {
-    back: 'Back',
     garnishPrefix: 'Garnish',
     garnishNote: 'not needed to make it',
     favorite: 'Favorite',
     saveFavorite: 'Save',
     print: 'Print',
     edit: 'Edit',
-    haveAll: 'You have everything you need',
     youStillMiss: (names) => `You're still missing ${names}`,
     addToBar: '+ Add to my bar',
     ingredients: 'Ingredients',
