@@ -4,6 +4,7 @@ import type { Cocktail, Ingredient, Locale } from '@cocktailapp/shared';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AnalyticsService } from '../../core/analytics.service';
+import { CabinetService } from '../../core/cabinet.service';
 import { LanguageService } from '../../core/language.service';
 import { UnitPreferenceService } from '../../core/unit-preference.service';
 import { CocktailService } from '../../services/cocktail.service';
@@ -79,5 +80,73 @@ describe('CocktailDetail amounts', () => {
     fixture.detectChanges();
     expect(amounts()[0]).toMatch(/^13\.5 /);
     expect(amounts()[1]).toMatch(/^1\.5 /);
+  });
+});
+
+/** Three required lines, so a bar can miss one, two or none of them. */
+const GIN_SOUR = {
+  id: 'gin-sour',
+  name: 'Gin Sour',
+  method: 'shaken',
+  servings: 1,
+  ingredients: [
+    { ingredientId: 'gin', name: 'Gin', amount: 5, unit: 'cl' },
+    { ingredientId: 'lemon-juice', name: 'Lemon Juice', amount: 2.5, unit: 'cl' },
+    { ingredientId: 'simple-syrup', name: 'Simple Syrup', amount: 1.5, unit: 'cl' },
+  ],
+} as unknown as Cocktail;
+
+describe('CocktailDetail adding what is missing', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: CocktailService,
+          useValue: { getAll: () => of([GIN_SOUR]), getOne: () => of(GIN_SOUR) },
+        },
+        { provide: IngredientService, useValue: { getAll: () => of([]) } },
+        { provide: AnalyticsService, useValue: { track: () => undefined } },
+      ],
+    });
+  });
+
+  function render(own: string[]) {
+    const cabinet = TestBed.inject(CabinetService);
+    cabinet.setAll(own);
+    TestBed.inject(LanguageService).set('nl');
+    const fixture = TestBed.createComponent(CocktailDetail);
+    fixture.componentRef.setInput('id', 'gin-sour');
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    return {
+      fixture,
+      cabinet,
+      bannerButtons: () => root.querySelectorAll('.banner button'),
+      lineButtons: () => root.querySelectorAll('.line .add-line'),
+    };
+  }
+
+  it('offers one missing ingredient once: on its own line, not again in the banner', () => {
+    const { bannerButtons, lineButtons, cabinet, fixture } = render(['gin', 'lemon-juice']);
+    expect(bannerButtons().length).toBe(0);
+    expect(lineButtons().length).toBe(1);
+
+    (lineButtons()[0] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(cabinet.has('simple-syrup')).toBe(true);
+    expect(lineButtons().length).toBe(0);
+  });
+
+  it('keeps the banner button for two or more, where it adds them all at once', () => {
+    const { bannerButtons, lineButtons, cabinet, fixture } = render(['gin']);
+    expect(bannerButtons().length).toBe(1);
+    expect(lineButtons().length).toBe(2);
+
+    (bannerButtons()[0] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(cabinet.has('lemon-juice')).toBe(true);
+    expect(cabinet.has('simple-syrup')).toBe(true);
+    expect(bannerButtons().length).toBe(0);
   });
 });

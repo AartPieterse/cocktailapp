@@ -59,12 +59,12 @@ import { StapleTopUp } from '../staple-top-up.service';
     .foot a:hover {
       color: var(--accent);
     }
-    /* Clear the fixed bottom tab bar (64px plus the safe area) on mobile so the footer links are
-       not hidden behind it. Padding, not margin: body is height 100%, and a trailing margin adds
-       no scroll room, so the footer used to end up under the tab bar. */
+    /* Clear the fixed bottom tab bar (--tab-bar-h plus the safe area) on mobile so the footer
+       links are not hidden behind it. Padding, not margin: body is height 100%, and a trailing
+       margin adds no scroll room, so the footer used to end up under the tab bar. */
     @media (max-width: 780px) {
       footer {
-        padding-bottom: calc(var(--sp-5) + 64px + env(safe-area-inset-bottom));
+        padding-bottom: calc(var(--sp-5) + var(--tab-bar-h) + env(safe-area-inset-bottom));
       }
     }
   `,

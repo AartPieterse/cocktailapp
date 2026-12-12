@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { LanguageService } from '../language.service';
 import { SwUpdateService } from '../sw-update.service';
 import { ToastService } from '../toast.service';
+import { DockClearance } from './dock-clearance';
 import { NoticeDock } from './notice-dock';
 
 function render() {
@@ -12,7 +13,10 @@ function render() {
 }
 
 describe('NoticeDock', () => {
-  afterEach(() => TestBed.inject(ToastService).dismiss());
+  afterEach(() => {
+    TestBed.inject(ToastService).dismiss();
+    TestBed.inject(DockClearance).rise.set(0);
+  });
 
   it('stacks a toast above the update prompt instead of on top of it', () => {
     TestBed.inject(ToastService).info('Limoensap staat nu in je bar');
@@ -43,6 +47,15 @@ describe('NoticeDock', () => {
     // display: contents, so the empty toast leaves no flex item and no gap above the prompt.
     expect(getComputedStyle(dock.querySelector('app-toast')!).display).toBe('contents');
     expect(getComputedStyle(dock.querySelector('app-update-prompt')!).display).toBe('contents');
+  });
+
+  it('is told how far up the bottom row of a page reaches, so it can park above it', () => {
+    const { fixture, dock } = render();
+    expect(dock.style.getPropertyValue('--dock-rise')).toBe('0px');
+
+    TestBed.inject(DockClearance).rise.set(167);
+    fixture.detectChanges();
+    expect(dock.style.getPropertyValue('--dock-rise')).toBe('167px');
   });
 
   it('speaks the UI language in the update prompt', () => {
