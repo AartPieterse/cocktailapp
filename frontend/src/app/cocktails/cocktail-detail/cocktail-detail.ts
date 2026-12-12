@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -35,7 +34,6 @@ import { FavoritesService } from '../../core/favorites.service';
 import { UnitPreferenceService } from '../../core/unit-preference.service';
 import { CocktailService } from '../../services/cocktail.service';
 import { IngredientService } from '../../services/ingredient.service';
-import { BackLink } from '../../shared/back-link/back-link';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { GlassArt } from '../../shared/glass-art/glass-art';
 import { IngredientGlyph } from '../../shared/ingredient-glyph/ingredient-glyph';
@@ -50,7 +48,6 @@ import { environment } from '../../../environments/environment';
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
-    BackLink,
     GlassArt,
     IngredientGlyph,
   ],
@@ -65,9 +62,16 @@ import { environment } from '../../../environments/environment';
       </div>
     } @else if (cocktail(); as c) {
       <div class="page">
-        <div class="topbar no-print">
-          <button appBackLink type="button" (click)="back()">{{ lang.t().detail.back }}</button>
-          <div class="actions">
+        <div class="topbar">
+          <div class="title">
+            <h1>{{ c.name }}</h1>
+            @if (activeVariation() && base(); as parent) {
+              <a class="variation-of hit" [routerLink]="['/cocktails', parent.id]">
+                {{ lang.t().common.variationOf(parent.name) }}
+              </a>
+            }
+          </div>
+          <div class="actions no-print">
             <!-- A variation has no id of its own to store, so it cannot be a favourite. -->
             @if (!activeVariation()) {
               <button
@@ -117,42 +121,22 @@ import { environment } from '../../../environments/environment';
             <div class="panel" [style.background]="tint()">
               <div class="glass"><app-glass-art [spec]="spec()" /></div>
             </div>
-            @if (c.garnish) {
-              <div class="garnish">{{ lang.t().detail.garnishPrefix }} · {{ c.garnish }}</div>
-            }
           </div>
 
           <div class="detail">
-            <h1>{{ c.name }}</h1>
-            @if (activeVariation() && base(); as parent) {
-              <a class="variation-of hit" [routerLink]="['/cocktails', parent.id]">
-                {{ lang.t().common.variationOf(parent.name) }}
-              </a>
-            }
-            @if (c.glass || c.method || c.difficulty) {
-              <div class="pills">
-                @if (c.glass) { <span class="pill">{{ glassLabel(c) }}</span> }
-                @if (c.method) { <span class="pill">{{ methodLabel(c) }}</span> }
-                @if (c.difficulty) { <span class="pill">{{ diffLabel(c) }}</span> }
-              </div>
-            }
-            @if (c.description) { <p class="lede">{{ c.description }}</p> }
+            <div class="intro">
+              @if (c.glass || c.method || c.difficulty) {
+                <div class="pills">
+                  @if (c.glass) { <span class="pill">{{ glassLabel(c) }}</span> }
+                  @if (c.method) { <span class="pill">{{ methodLabel(c) }}</span> }
+                  @if (c.difficulty) { <span class="pill">{{ diffLabel(c) }}</span> }
+                </div>
+              }
+              @if (c.description) { <p class="lede">{{ c.description }}</p> }
+            </div>
 
-            @if (c.family; as fam) {
-              <a class="family" [routerLink]="['/families', fam]">
-                <span class="fam-line">{{ familyIntro(fam) }} · {{ familyRatio(fam) }}</span>
-                @if (familyOthers() > 0) {
-                  <span class="fam-more no-print">{{ lang.t().family.othersInFamily(familyOthers()) }}</span>
-                }
-              </a>
-            }
-
-            @if (makeable()) {
-              <div class="banner ok">
-                <mat-icon aria-hidden="true">check_circle</mat-icon>
-                <span>{{ lang.t().detail.haveAll }}</span>
-              </div>
-            } @else {
+            <!-- Nothing when everything is in: the check beside every line already says so. -->
+            @if (!makeable()) {
               <!-- One missing: the banner only says which; the button to add it is on its own
                    line below, next to the name and amount, as it is for every missing line. Two
                    or more: the banner also adds them all in one go, which no line can do. -->
@@ -252,6 +236,19 @@ import { environment } from '../../../environments/environment';
                 <p class="muted">{{ lang.t().detail.noInstructions }}</p>
               }
             </div>
+            <!-- The garnish as prose, unless the recipe already lists it among its lines. -->
+            @if (garnishText(); as g) {
+              <p class="garnish">{{ lang.t().detail.garnishPrefix }} · {{ g }}</p>
+            }
+
+            @if (c.family; as fam) {
+              <a class="family" [routerLink]="['/families', fam]">
+                <span class="fam-line">{{ familyIntro(fam) }} · {{ familyRatio(fam) }}</span>
+                @if (familyOthers() > 0) {
+                  <span class="fam-more no-print">{{ lang.t().family.othersInFamily(familyOthers()) }}</span>
+                }
+              </a>
+            }
 
             @if (c.notes) {
               <div class="sec-label">{{ lang.t().detail.tips }}</div>
@@ -309,7 +306,8 @@ import { environment } from '../../../environments/environment';
       padding-top: 24px;
       animation: rise 0.45s ease both;
     }
-    /* Back on the left, the page's own actions on the right: one row, nothing under the picture. */
+    /* The title on the left, the page's own actions on the right: one row. There is no back
+       button; the system back gesture and the tab bar cover that. */
     .topbar {
       display: flex;
       align-items: center;
@@ -377,17 +375,18 @@ import { environment } from '../../../environments/environment';
       color: var(--muted);
     }
     .garnish {
-      margin-top: 14px;
-      background: var(--surface-2);
-      border-radius: 14px;
-      padding: 14px 16px;
-      font: 500 0.813rem var(--font-body);
+      margin-top: 16px;
+      max-width: 520px;
+      font: 500 0.875rem var(--font-body);
       color: var(--muted);
     }
-    .detail h1 {
+    .title {
+      min-width: 0;
+    }
+    .topbar h1 {
       font-family: var(--font-display);
       font-weight: 600;
-      font-size: clamp(2.6rem, 5vw, 3.25rem);
+      font-size: clamp(2rem, 7vw, 3.25rem);
       line-height: 1;
       letter-spacing: -0.03em;
       margin: 0;
@@ -454,7 +453,7 @@ import { environment } from '../../../environments/environment';
       flex-wrap: wrap;
       gap: 6px 16px;
       min-height: 44px;
-      margin-top: 18px;
+      margin-top: 24px;
       max-width: 520px;
       padding: 12px 16px;
       border: 1px solid var(--hairline);
@@ -725,18 +724,58 @@ import { environment } from '../../../environments/environment';
       text-align: center;
       padding: var(--sp-8) 0;
     }
+    /* On a phone the glass shrinks to a tile beside the pills and the description, so the
+       ingredients start on the first screen. The detail column dissolves into the grid
+       (display: contents): only its intro sits beside the tile, the rest runs full width. */
     @media (max-width: 860px) {
+      .page {
+        padding-top: 12px;
+      }
       .wrap {
         /* minmax(0, …): a bare 1fr grows to its widest unbreakable child and pushes the page
            sideways on a 320px phone. */
-        grid-template-columns: minmax(0, 1fr);
-        gap: 28px;
+        grid-template-columns: 88px minmax(0, 1fr);
+        column-gap: 16px;
+        row-gap: 0;
+      }
+      .detail {
+        display: contents;
       }
       .visual {
         position: static;
+        grid-column: 1;
+        grid-row: 1;
+      }
+      .intro {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+      }
+      .detail > :not(.intro) {
+        grid-column: 1 / -1;
+      }
+      /* More room on top: a garnish stands above the rim and should stay inside the tile. */
+      .panel {
+        padding: 18px 10px 8px;
+        border-radius: 18px;
       }
       .glass {
-        height: 260px;
+        width: 68px;
+        height: 86px;
+      }
+      .intro .pills {
+        margin-top: 0;
+        gap: 6px;
+      }
+      .pill {
+        padding: 5px 10px;
+      }
+      .detail .lede {
+        margin-top: 8px;
+        font-size: 0.938rem;
+      }
+      .banner {
+        margin-top: 18px;
       }
     }
     @media (max-width: 520px) {
@@ -786,10 +825,9 @@ import { environment } from '../../../environments/environment';
       }
       .garnish {
         margin-top: 8px;
-        padding: 8px 10px;
         font-size: 0.75rem;
       }
-      .detail h1 {
+      .topbar h1 {
         font-size: 2.25rem;
       }
       .banner,
@@ -832,7 +870,6 @@ export class CocktailDetail {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
-  private readonly location = inject(Location);
   protected readonly lang = inject(LanguageService);
   private readonly analytics = inject(AnalyticsService);
 
@@ -903,6 +940,19 @@ export class CocktailDetail {
   readonly tint = computed(() => {
     const c = this.cocktail();
     return c ? tintFor(c) : 'var(--surface-2)';
+  });
+  /**
+   * The garnish as a quiet line under the method, unless it is said already: by garnish lines in
+   * the recipe, or by a method that names every word of it ("Garneer met een ananaspunt"). A
+   * method that only says "garneer" leaves it in, so what to garnish with is never lost.
+   */
+  readonly garnishText = computed(() => {
+    const c = this.cocktail();
+    if (!c?.garnish || c.ingredients.some((i) => i.role === 'garnish')) return null;
+    const method = (c.instructions ?? []).join(' ').toLowerCase();
+    const words = c.garnish.toLowerCase().match(/\p{L}{4,}/gu) ?? [];
+    const named = (w: string) => new RegExp('(^|[^\\p{L}])' + w + '($|[^\\p{L}])', 'u').test(method);
+    return words.length && words.every(named) ? null : c.garnish;
   });
 
   /**
@@ -1030,17 +1080,6 @@ export class CocktailDetail {
     window.print();
   }
 
-  /**
-   * Back to wherever you came from — Ontdek, a family, the filtered list — with its filters and
-   * scroll position, exactly like the browser's back button. Only when this page was opened
-   * directly (a shared link, a reload) is there no in-app page behind it; then go to the list.
-   * The router stamps every entry it creates with a navigationId, counting from 1.
-   */
-  back(): void {
-    const state = this.location.getState() as { navigationId?: number } | null;
-    if ((state?.navigationId ?? 1) > 1) this.location.back();
-    else void this.router.navigate(['/cocktails']);
-  }
 
   remove(c: Cocktail): void {
     const ref = this.dialog.open(ConfirmDialog, {

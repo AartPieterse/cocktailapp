@@ -44,7 +44,6 @@ export interface UiStrings {
   /** Brand + generic words reused across screens. */
   common: {
     appName: string;
-    tagline: string;
     cocktails: string;
     edit: string;
     delete: string;
@@ -233,15 +232,11 @@ export interface UiStrings {
   };
   /** Cocktail detail. */
   detail: {
-    /** The back link: it returns to wherever you came from, so it cannot name a page. */
-    back: string;
     garnishPrefix: string;
     favorite: string;
     saveFavorite: string;
     print: string;
     edit: string;
-    /** Plain statement; the banner draws its own check icon, so no ✓ in the string. */
-    haveAll: string;
     youStillMiss: (names: string) => string;
     addToBar: string;
     ingredients: string;
@@ -476,7 +471,6 @@ function joinNames(names: readonly string[], and: string): string {
 const nl: UiStrings = {
   common: {
     appName: 'Barkaart',
-    tagline: 'wat kun je maken?',
     cocktails: 'Cocktails',
     edit: 'Bewerk',
     delete: 'Verwijder',
@@ -650,13 +644,11 @@ const nl: UiStrings = {
     deleted: 'Cocktail verwijderd',
   },
   detail: {
-    back: 'Terug',
     garnishPrefix: 'Garnering',
     favorite: 'Favoriet',
     saveFavorite: 'Bewaar',
     print: 'Print',
     edit: 'Bewerk',
-    haveAll: 'Je hebt alles in huis',
     youStillMiss: (names) => `Je mist nog ${names}`,
     addToBar: '+ Toevoegen aan mijn bar',
     ingredients: 'Ingrediënten',
@@ -861,7 +853,6 @@ const nl: UiStrings = {
 const en: UiStrings = {
   common: {
     appName: 'Barkaart',
-    tagline: 'what can you make?',
     cocktails: 'Cocktails',
     edit: 'Edit',
     delete: 'Delete',
@@ -1034,13 +1025,11 @@ const en: UiStrings = {
     deleted: 'Cocktail deleted',
   },
   detail: {
-    back: 'Back',
     garnishPrefix: 'Garnish',
     favorite: 'Favorite',
     saveFavorite: 'Save',
     print: 'Print',
     edit: 'Edit',
-    haveAll: 'You have everything you need',
     youStillMiss: (names) => `You're still missing ${names}`,
     addToBar: '+ Add to my bar',
     ingredients: 'Ingredients',
