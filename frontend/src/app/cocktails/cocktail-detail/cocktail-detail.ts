@@ -220,10 +220,7 @@ import { environment } from '../../../environments/environment';
             <!-- Garnish lines never decide whether the drink can be made, so they live apart from the
                  recipe: no amounts (the garnish text above says how), only whether you have them. -->
             @if (garnishLines().length) {
-              <div class="sec-label">
-                {{ lang.t().detail.garnishPrefix }}
-                <span class="sec-note">· {{ lang.t().detail.garnishNote }}</span>
-              </div>
+              <div class="sec-label">{{ lang.t().detail.garnishPrefix }}</div>
               <div class="lines">
                 @for (i of c.ingredients; track i.ingredientId + i.name; let n = $index) {
                   @if (i.role === 'garnish') {
@@ -535,11 +532,6 @@ import { environment } from '../../../environments/environment';
     .lines {
       margin-top: 8px;
       max-width: 520px;
-    }
-    .sec-note {
-      letter-spacing: normal;
-      text-transform: none;
-      font-weight: 500;
     }
     .garnish-line {
       padding: 7px 0;

@@ -225,8 +225,8 @@ Where it shows:
   only pane whose ticks never move the payoff line, and the only one that asks about items
   `recipeUseCount` scores zero. An item can appear in an earlier pane too (lemon is required in a
   Sherry Cobbler); it is the same tick.
-- **Recipe page:** garnish lines leave the ingredient list for their own block, *"Garnering · niet
-  nodig om te maken"*, with ✓ or "+ Toevoegen" per item and no measures.
+- **Recipe page:** garnish lines leave the ingredient list for their own block under the heading
+  *"Garnering"*, with the same check icon or "+ Toevoegen" as a recipe line, and no measures.
 - **Glass art and the trivia card** read only the lines that are in the glass (`drinkIds` in
   `cocktail-visual.ts`). The drawn garnish still comes from the garnish text, so a lemon twist never
   tints, fizzes or fills anything.

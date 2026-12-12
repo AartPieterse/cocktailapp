@@ -236,8 +236,6 @@ export interface UiStrings {
   /** Cocktail detail. */
   detail: {
     garnishPrefix: string;
-    /** Under the garnish heading: these lines never decide whether you can make the drink. */
-    garnishNote: string;
     favorite: string;
     saveFavorite: string;
     print: string;
@@ -654,7 +652,6 @@ const nl: UiStrings = {
   },
   detail: {
     garnishPrefix: 'Garnering',
-    garnishNote: 'niet nodig om te maken',
     favorite: 'Favoriet',
     saveFavorite: 'Bewaar',
     print: 'Print',
@@ -1039,7 +1036,6 @@ const en: UiStrings = {
   },
   detail: {
     garnishPrefix: 'Garnish',
-    garnishNote: 'not needed to make it',
     favorite: 'Favorite',
     saveFavorite: 'Save',
     print: 'Print',
