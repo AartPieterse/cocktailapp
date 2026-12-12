@@ -1,3 +1,4 @@
+import type { Locale } from './i18n';
 import { MeasureUnit } from './measure-unit';
 
 /**
@@ -37,4 +38,21 @@ export function convertMeasure(
   if (!isVolumeUnit(unit)) return { amount, unit };
   const ml = amount * ML_PER_UNIT[unit];
   return { amount: ml / ML_PER_UNIT[target], unit: target };
+}
+
+/** The decimal separator each display language writes amounts with. */
+const DECIMAL_SEPARATOR: Record<Locale, string> = { nl: ',', en: '.' };
+
+/**
+ * An amount as the recipe shows it: at most two decimals, no trailing zeros, no thousands
+ * separator, and the decimal separator of the display language ("0,5" in Dutch, "0.5" in English).
+ */
+export function formatAmount(amount: number, locale: Locale): string {
+  return String(Number(amount.toFixed(2))).replace('.', DECIMAL_SEPARATOR[locale]);
+}
+
+/** {@link formatAmount} for a line that may give a range ("1–2"); `amountMax` absent means one amount. */
+export function formatAmountRange(amount: number, amountMax: number | undefined, locale: Locale): string {
+  const low = formatAmount(amount, locale);
+  return amountMax === undefined ? low : `${low}–${formatAmount(amountMax, locale)}`;
 }

@@ -181,6 +181,8 @@ describe('GuestMenu (/menu)', () => {
     const harness = await visit('/menu?m=gimlet,lime-fizz');
     const el = harness.routeNativeElement!;
     expect(el.querySelectorAll('.row mat-icon.af')).toHaveLength(1);
+    // A labelled status icon: MatIcon would hide it from screen readers unless told not to.
+    expect(el.querySelector('.row mat-icon.af')?.getAttribute('aria-hidden')).toBe('false');
     (el.querySelector('.chip') as HTMLButtonElement).click();
     harness.detectChanges();
     const names = [...el.querySelectorAll('.row .name')].map((n) => n.textContent?.trim());
@@ -196,5 +198,13 @@ describe('GuestMenu (/menu)', () => {
     expect(root.querySelector('.order .order-name')?.textContent).toBe('Gimlet');
     const router = TestBed.inject(Router);
     expect(router.url).toBe('/menu?m=gimlet&d=gimlet');
+
+    // The card's way out is the shared back link, on a button, named after where it goes, and
+    // focus lands on it so a keyboard or screen-reader user starts inside the card.
+    const back = root.querySelector('.order button.back-link') as HTMLButtonElement;
+    expect(back).not.toBeNull();
+    expect(back.querySelector('mat-icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(back.textContent).toContain('Menukaart');
+    expect(document.activeElement).toBe(back);
   });
 });

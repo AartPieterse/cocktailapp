@@ -66,7 +66,7 @@ type Featured = Pick<MakeableResult, 'cocktail' | 'variation' | 'parentName'>;
               }
               @if (pickFamily(); as fam) {
                 <p class="family-line">
-                  <a [routerLink]="['/families', fam.id]">{{ fam.label }}</a>
+                  <a class="hit" [routerLink]="['/families', fam.id]">{{ fam.label }}</a>
                   <span class="ratio">{{ fam.ratio }}</span>
                 </p>
               }

@@ -5,14 +5,13 @@ import { Navbar } from '../navbar/navbar';
 import { BottomNav } from '../bottom-nav/bottom-nav';
 import { InstallPrompt } from '../install-prompt/install-prompt';
 import { SyncService } from '../sync/sync.service';
-import { UpdatePrompt } from '../update-prompt/update-prompt';
-import { Toast } from '../toast/toast';
+import { NoticeDock } from '../notice-dock/notice-dock';
 import { CabinetNotice } from '../cabinet-notice.service';
 import { StapleTopUp } from '../staple-top-up.service';
 
 @Component({
   selector: 'app-layout',
-  imports: [RouterOutlet, RouterLink, Navbar, BottomNav, InstallPrompt, UpdatePrompt, Toast],
+  imports: [RouterOutlet, RouterLink, Navbar, BottomNav, InstallPrompt, NoticeDock],
   template: `
     <app-navbar />
     <main>
@@ -27,15 +26,14 @@ import { StapleTopUp } from '../staple-top-up.service';
           <span class="muted">{{ lang.t().common.tagline }}</span></span
         >
         <span class="muted">
-          <a routerLink="/cocktails">{{ lang.t().nav.cocktails }}</a> ·
-          <a routerLink="/bar">{{ lang.t().nav.myBar }}</a>
+          <a class="hit" routerLink="/cocktails">{{ lang.t().nav.cocktails }}</a> ·
+          <a class="hit" routerLink="/bar">{{ lang.t().nav.myBar }}</a>
         </span>
       </div>
     </footer>
     <app-install-prompt />
-    <app-update-prompt />
     <app-bottom-nav />
-    <app-toast />
+    <app-notice-dock />
   `,
   styles: `
     main {
@@ -61,10 +59,12 @@ import { StapleTopUp } from '../staple-top-up.service';
     .foot a:hover {
       color: var(--accent);
     }
-    /* Clear the fixed bottom tab bar on mobile so the footer isn't hidden behind it. */
+    /* Clear the fixed bottom tab bar (64px plus the safe area) on mobile so the footer links are
+       not hidden behind it. Padding, not margin: body is height 100%, and a trailing margin adds
+       no scroll room, so the footer used to end up under the tab bar. */
     @media (max-width: 780px) {
       footer {
-        margin-bottom: calc(60px + env(safe-area-inset-bottom));
+        padding-bottom: calc(var(--sp-5) + 64px + env(safe-area-inset-bottom));
       }
     }
   `,

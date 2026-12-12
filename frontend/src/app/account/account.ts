@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../core/auth/auth.service';
+import { LanguageService } from '../core/language.service';
 import { ConfirmDialog } from '../shared/confirm-dialog/confirm-dialog';
 
 type Mode = 'login' | 'register';
@@ -29,31 +30,28 @@ type Mode = 'login' | 'register';
       @if (auth.isAuthenticated()) {
         <div class="card">
           <mat-icon class="hero">account_circle</mat-icon>
-          <h1>Ingelogd</h1>
-          <p class="muted">Je kast en favorieten synchroniseren over je apparaten.</p>
+          <h1>{{ t().signedIn }}</h1>
+          <p class="muted">{{ t().syncing }}</p>
           <p class="email">{{ auth.user()?.email }}</p>
           <div class="actions">
-            <button mat-stroked-button (click)="logout()">Uitloggen</button>
-            <button mat-button class="danger" (click)="remove()">Account verwijderen</button>
+            <button mat-stroked-button (click)="logout()">{{ t().logout }}</button>
+            <button mat-button class="danger" (click)="remove()">{{ t().deleteAccount }}</button>
           </div>
         </div>
       } @else {
         <div class="card">
-          <h1>{{ mode() === 'login' ? 'Inloggen' : 'Account aanmaken' }}</h1>
-          <p class="muted">
-            Sla je kast en favorieten op en synchroniseer ze over je apparaten. Optioneel: de app
-            werkt ook zonder account.
-          </p>
+          <h1>{{ mode() === 'login' ? t().login : t().register }}</h1>
+          <p class="muted">{{ t().intro }}</p>
           <form [formGroup]="form" (ngSubmit)="submit()">
             <mat-form-field appearance="outline">
-              <mat-label>E-mailadres</mat-label>
+              <mat-label>{{ t().email }}</mat-label>
               <input matInput type="email" formControlName="email" autocomplete="email" />
               @if (form.controls.email.hasError('email') && form.controls.email.touched) {
-                <mat-error>Voer een geldig e-mailadres in.</mat-error>
+                <mat-error>{{ t().emailInvalid }}</mat-error>
               }
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Wachtwoord</mat-label>
+              <mat-label>{{ t().password }}</mat-label>
               <input
                 matInput
                 type="password"
@@ -61,7 +59,7 @@ type Mode = 'login' | 'register';
                 [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
               />
               @if (form.controls.password.hasError('minlength') && form.controls.password.touched) {
-                <mat-error>Minstens 8 tekens.</mat-error>
+                <mat-error>{{ t().passwordTooShort }}</mat-error>
               }
             </mat-form-field>
             <button
@@ -70,15 +68,11 @@ type Mode = 'login' | 'register';
               class="submit"
               [disabled]="form.invalid || busy()"
             >
-              {{ mode() === 'login' ? 'Inloggen' : 'Account aanmaken' }}
+              {{ mode() === 'login' ? t().login : t().register }}
             </button>
           </form>
-          <button class="switch" type="button" (click)="toggleMode()">
-            {{
-              mode() === 'login'
-                ? 'Nog geen account? Maak er een aan'
-                : 'Al een account? Log in'
-            }}
+          <button class="switch hit" type="button" (click)="toggleMode()">
+            {{ mode() === 'login' ? t().toRegister : t().toLogin }}
           </button>
         </div>
       }
@@ -161,6 +155,8 @@ export class Account {
   private readonly fb = inject(FormBuilder);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly lang = inject(LanguageService);
+  protected readonly t = computed(() => this.lang.t().account);
 
   protected readonly mode = signal<Mode>('login');
   protected readonly busy = signal(false);
@@ -185,7 +181,7 @@ export class Account {
     call.subscribe({
       next: () => {
         this.busy.set(false);
-        this.snackBar.open('Je bent ingelogd. Synchroniseren gestart.', 'OK', { duration: 3000 });
+        this.snackBar.open(this.t().signedInToast, this.lang.t().common.ok, { duration: 3000 });
       },
       error: () => this.busy.set(false), // apiErrorInterceptor already showed the message
     });
@@ -193,25 +189,21 @@ export class Account {
 
   logout(): void {
     this.auth.logout();
-    this.snackBar.open('Uitgelogd. Je kast blijft op dit apparaat bewaard.', 'OK', {
-      duration: 3000,
-    });
+    this.snackBar.open(this.t().signedOutToast, this.lang.t().common.ok, { duration: 3000 });
   }
 
   remove(): void {
     const ref = this.dialog.open(ConfirmDialog, {
       data: {
-        title: 'Account verwijderen',
-        message:
-          'Weet je zeker dat je je account en alle gesynchroniseerde gegevens definitief wilt verwijderen? Dit kan niet ongedaan worden gemaakt.',
-        confirmLabel: 'Verwijderen',
+        title: this.t().deleteAccount,
+        message: this.t().deleteMessage,
+        confirmLabel: this.t().deleteConfirm,
       },
     });
     ref.afterClosed().subscribe((confirmed) => {
       if (!confirmed) return;
       this.auth.deleteAccount().subscribe({
-        next: () =>
-          this.snackBar.open('Account verwijderd.', 'OK', { duration: 3000 }),
+        next: () => this.snackBar.open(this.t().deleted, this.lang.t().common.ok, { duration: 3000 }),
         error: () => undefined,
       });
     });

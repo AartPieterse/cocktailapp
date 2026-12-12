@@ -1,7 +1,7 @@
 import { DOCUMENT, Location } from '@angular/common';
 import {
   Component,
-  type ElementRef,
+  ElementRef,
   computed,
   effect,
   inject,
@@ -17,6 +17,7 @@ import { combineLatest, map } from 'rxjs';
 import { LanguageService } from '../core/language.service';
 import { CocktailService } from '../services/cocktail.service';
 import { IngredientService } from '../services/ingredient.service';
+import { BackLink } from '../shared/back-link/back-link';
 import { GlassArt } from '../shared/glass-art/glass-art';
 import { glassSpecFor } from '../shared/cocktail-visual';
 import { ingredientNames } from '../bar/discover';
@@ -39,7 +40,7 @@ const THEME_KEY = 'barkaart.theme';
  */
 @Component({
   selector: 'app-guest-menu',
-  imports: [MatIconModule, GlassArt],
+  imports: [MatIconModule, BackLink, GlassArt],
   template: `
     <div class="menu" [inert]="!!openEntry()">
       <header class="head">
@@ -63,7 +64,7 @@ const THEME_KEY = 'barkaart.theme';
           <div class="chips" role="group" [attr.aria-label]="g().filterLabel">
             <button
               type="button"
-              class="chip"
+              class="chip hit"
               [class.on]="alcoholFreeOnly()"
               [attr.aria-pressed]="alcoholFreeOnly()"
               (click)="alcoholFreeOnly.set(!alcoholFreeOnly())"
@@ -93,7 +94,11 @@ const THEME_KEY = 'barkaart.theme';
                       <span class="ings">{{ names(e) }}</span>
                     </span>
                     @if (e.alcoholFree) {
-                      <mat-icon class="af" [attr.aria-label]="g().alcoholFree" role="img"
+                      <mat-icon
+                        class="af"
+                        [attr.aria-label]="g().alcoholFree"
+                        role="img"
+                        aria-hidden="false"
                         >water_drop</mat-icon
                       >
                     }
@@ -116,10 +121,7 @@ const THEME_KEY = 'barkaart.theme';
 
     @if (openEntry(); as e) {
       <div class="order" role="dialog" aria-modal="true" [attr.aria-labelledby]="'order-name'">
-        <button #closeBtn type="button" class="back" (click)="close()">
-          <mat-icon aria-hidden="true">arrow_back</mat-icon>
-          {{ g().backToMenu }}
-        </button>
+        <button appBackLink #closeBtn type="button" (click)="close()">{{ g().backToMenu }}</button>
         <div class="order-body">
           <div class="order-glass" aria-hidden="true">
             <app-glass-art [spec]="orderSpec(e)" />
@@ -317,24 +319,6 @@ const THEME_KEY = 'barkaart.theme';
         calc(var(--sp-6) + env(safe-area-inset-bottom));
       animation: rise 0.3s ease both;
     }
-    .back {
-      align-self: flex-start;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-pill);
-      background: var(--surface);
-      color: var(--muted);
-      font: 600 0.875rem var(--font-body);
-      cursor: pointer;
-    }
-    .back mat-icon {
-      font-size: 18px;
-      width: 18px;
-      height: 18px;
-    }
     .order-body {
       flex: 1;
       display: flex;
@@ -419,7 +403,10 @@ export class GuestMenu {
   });
   /** True when this page pushed the order card's history entry, so closing can simply go back. */
   private pushedOrder = false;
-  private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
+  /** The order card's back button. Read as the element: the BackLink component sits on it. */
+  private readonly closeBtn = viewChild<string, ElementRef<HTMLButtonElement>>('closeBtn', {
+    read: ElementRef,
+  });
 
   constructor() {
     this.applySavedTheme();

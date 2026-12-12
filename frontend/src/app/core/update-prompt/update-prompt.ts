@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { LanguageService } from '../language.service';
 import { SwUpdateService } from '../sw-update.service';
 
 /**
  * Persistent bar shown when a newer version of the app has been deployed and is waiting to activate
- * (see {@link SwUpdateService}). Tapping "Vernieuwen" swaps in the new version and reloads — the
- * user's saved data (cabinet, favourites, theme) is preserved. Unlike the reward Toast, this stays
- * put until acted on. Pinned bottom-centre, clearing the mobile bottom nav.
+ * (see {@link SwUpdateService}). Tapping "Vernieuwen" swaps in the new version and reloads; the
+ * user's saved data (cabinet, favourites, theme) is preserved. Unlike the Toast, this stays put
+ * until acted on. It does not position itself: it lives in {@link NoticeDock}, below any toast.
  */
 @Component({
   selector: 'app-update-prompt',
@@ -17,8 +18,8 @@ import { SwUpdateService } from '../sw-update.service';
         <div class="bar">
           <span class="icon" aria-hidden="true"><mat-icon>update</mat-icon></span>
           <span class="body">
-            <span class="title">Nieuwe versie beschikbaar</span>
-            <span class="sub">Vernieuw om de laatste Barkaart te laden.</span>
+            <span class="title">{{ lang.t().update.title }}</span>
+            <span class="sub">{{ lang.t().update.body }}</span>
           </span>
           <button
             class="refresh"
@@ -26,25 +27,23 @@ import { SwUpdateService } from '../sw-update.service';
             (click)="sw.applyUpdate()"
             [disabled]="sw.activating()"
           >
-            {{ sw.activating() ? 'Bezig…' : 'Vernieuwen' }}
+            {{ sw.activating() ? lang.t().update.busy : lang.t().update.action }}
           </button>
         </div>
       </div>
     }
   `,
   styles: `
+    :host {
+      display: contents;
+    }
     .wrap {
-      position: fixed;
-      left: 50%;
-      bottom: 34px;
-      z-index: 55;
-      transform: translateX(-50%);
       animation: prompt-in 0.34s ease both;
       pointer-events: none;
     }
     @keyframes prompt-in {
-      from { opacity: 0; transform: translate(-50%, 12px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .bar {
       display: flex;
@@ -101,13 +100,9 @@ import { SwUpdateService } from '../sw-update.service';
       opacity: 0.7;
       cursor: default;
     }
-    @media (max-width: 780px) {
-      .wrap {
-        bottom: calc(78px + env(safe-area-inset-bottom));
-      }
-    }
   `,
 })
 export class UpdatePrompt {
   protected readonly sw = inject(SwUpdateService);
+  protected readonly lang = inject(LanguageService);
 }

@@ -97,12 +97,12 @@ const SORT_KEYS: readonly SortKey[] = ['name-asc', 'name-desc', 'difficulty'];
 
       <div class="filters">
         @if (hasActiveFilters()) {
-          <button class="clear" type="button" (click)="clearFilters()">{{ lang.t().list.clearFilters }}</button>
+          <button class="clear hit" type="button" (click)="clearFilters()">{{ lang.t().list.clearFilters }}</button>
         }
         <div class="chips" role="group" [attr.aria-label]="lang.t().list.filterBySpirit">
           @for (s of spiritOptions; track s) {
             <button
-              class="chip"
+              class="chip hit"
               type="button"
               [class.on]="spirit() === s"
               [attr.aria-pressed]="spirit() === s"
@@ -112,7 +112,7 @@ const SORT_KEYS: readonly SortKey[] = ['name-asc', 'name-desc', 'difficulty'];
             </button>
           }
           <button
-            class="chip"
+            class="chip hit"
             type="button"
             [class.on]="alcoholFreeOnly()"
             [attr.aria-pressed]="alcoholFreeOnly()"
@@ -160,7 +160,7 @@ const SORT_KEYS: readonly SortKey[] = ['name-asc', 'name-desc', 'difficulty'];
             }
           </p>
           @if (hasActiveFilters()) {
-            <button class="clear" type="button" (click)="clearFilters()">{{ lang.t().list.clearFilters }}</button>
+            <button class="clear hit" type="button" (click)="clearFilters()">{{ lang.t().list.clearFilters }}</button>
           }
         </div>
       }
@@ -229,10 +229,12 @@ const SORT_KEYS: readonly SortKey[] = ['name-asc', 'name-desc', 'difficulty'];
       order: 1;
       margin-left: auto;
     }
+    /* The chips are drawn 34px and tapped at 44px (.hit): 10px between wrapped lines keeps those
+       areas apart. */
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px 8px;
     }
     .chip {
       border: 1px solid var(--hairline);
@@ -398,6 +400,8 @@ const SORT_KEYS: readonly SortKey[] = ['name-asc', 'name-desc', 'difficulty'];
         flex: none;
         white-space: nowrap;
       }
+      /* 5px above and below hold the chips' 44px tap areas, which the scroll box would otherwise
+         clip; the negative margins give that space back to the layout. */
       .chips {
         flex: 1;
         min-width: 0;
@@ -405,6 +409,8 @@ const SORT_KEYS: readonly SortKey[] = ['name-asc', 'name-desc', 'difficulty'];
         overflow-x: auto;
         overscroll-behavior-x: contain;
         scrollbar-width: none;
+        margin-block: -5px;
+        padding-block: 5px;
         padding-right: max(var(--sp-4), env(safe-area-inset-right));
         mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
       }

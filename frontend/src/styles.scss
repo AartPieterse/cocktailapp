@@ -250,7 +250,25 @@ body {
   }
 }
 
-// Comfortable minimum hit area for interactive controls on touch devices.
+// Every control is at least 44 x 44px to a thumb. A control drawn smaller (a chip, a text link, a
+// small round icon) keeps its look and adds `.hit`: an invisible box centred on it, never smaller
+// than 44px, takes the taps. Two rules keep that honest. Neighbours need enough gap that their
+// boxes do not overlap, and a scrolling row needs enough padding that its overflow does not clip
+// them. A control with an ::after of its own cannot use this; give it a real 44px size instead.
+.hit {
+  position: relative;
+}
+.hit::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+// Touch devices: no double-tap zoom delay on controls.
 @media (hover: none) and (pointer: coarse) {
   button,
   a[role='button'],
@@ -276,31 +294,6 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-/* Celebratory badge pop — used by the unlock toast's check badge. */
-@keyframes pop {
-  0% {
-    transform: scale(0.6);
-    opacity: 0;
-  }
-  60% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-/* Toast slide-up (kept horizontally centred via translateX(-50%)). */
-@keyframes toastin {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 16px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
   }
 }
 
@@ -463,8 +456,7 @@ hr {
   app-navbar,
   app-bottom-nav,
   app-install-prompt,
-  app-update-prompt,
-  app-toast,
+  app-notice-dock,
   .no-print {
     display: none !important;
   }

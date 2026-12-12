@@ -32,6 +32,13 @@ export const LOCALE_SHORT: Record<Locale, string> = {
   en: 'EN',
 };
 
+/** One step of the manual install on iOS: `lead`, then the button's name in bold, then `tail`. */
+export interface InstallStep {
+  lead: string;
+  label: string;
+  tail: string;
+}
+
 /** The full shape of the UI string table. Both apps consume the same keys. */
 export interface UiStrings {
   /** Brand + generic words reused across screens. */
@@ -67,7 +74,11 @@ export interface UiStrings {
     lightMode: string;
     darkMode: string;
     toggleTheme: string;
-    toggleLanguage: string;
+    /**
+     * Accessible name of the language toggle, which shows only a code ("EN"). It starts with that
+     * code, so someone using speech input can say what they see (WCAG 2.5.3, label in name).
+     */
+    toggleLanguage: (code: string, language: string) => string;
     menu: string;
     brandHome: string;
     install: string;
@@ -220,6 +231,7 @@ export interface UiStrings {
   };
   /** Cocktail detail. */
   detail: {
+    /** The back link: it returns to wherever you came from, so it cannot name a page. */
     back: string;
     garnishPrefix: string;
     favorite: string;
@@ -231,6 +243,8 @@ export interface UiStrings {
     youStillMiss: (names: string) => string;
     addToBar: string;
     ingredients: string;
+    /** The servings stepper: the group's name, and its two buttons. */
+    servings: string;
     less: string;
     more: string;
     glasses: (n: number) => string;
@@ -391,7 +405,48 @@ export interface UiStrings {
     emptyTitle: string;
     emptyBody: string;
     showToBar: string;
+    /** The order card's back link, named after where it goes. */
     backToMenu: string;
+  };
+  /** The bar that offers a newly deployed version of the app. */
+  update: {
+    title: string;
+    body: string;
+    action: string;
+    busy: string;
+  };
+  /** The sheet that offers to put the app on a phone's home screen. */
+  install: {
+    title: string;
+    body: string;
+    install: string;
+    notNow: string;
+    gotIt: string;
+    /** iOS has no install API, so the sheet lists Safari's own steps, named as iOS names them. */
+    iosShare: InstallStep;
+    iosAddToHome: InstallStep;
+    iosConfirm: InstallStep;
+  };
+  /** The optional account screen (only when accounts are switched on). */
+  account: {
+    signedIn: string;
+    syncing: string;
+    logout: string;
+    deleteAccount: string;
+    login: string;
+    register: string;
+    intro: string;
+    email: string;
+    emailInvalid: string;
+    password: string;
+    passwordTooShort: string;
+    toRegister: string;
+    toLogin: string;
+    signedInToast: string;
+    signedOutToast: string;
+    deleteMessage: string;
+    deleteConfirm: string;
+    deleted: string;
   };
   /** Browser tab / screen titles. */
   titles: {
@@ -447,7 +502,7 @@ const nl: UiStrings = {
     lightMode: 'Lichte modus',
     darkMode: 'Donkere modus',
     toggleTheme: 'Wissel thema',
-    toggleLanguage: 'Wissel taal',
+    toggleLanguage: (code, language) => `${code}, wissel naar ${language}`,
     menu: 'Menu',
     brandHome: 'Barkaart home',
     install: 'Installeer Barkaart',
@@ -592,7 +647,7 @@ const nl: UiStrings = {
     deleted: 'Cocktail verwijderd',
   },
   detail: {
-    back: '‹ Terug',
+    back: 'Terug',
     garnishPrefix: 'Garnering',
     favorite: 'Favoriet',
     saveFavorite: 'Bewaar',
@@ -602,6 +657,7 @@ const nl: UiStrings = {
     youStillMiss: (names) => `Je mist nog ${names}`,
     addToBar: '+ Toevoegen aan mijn bar',
     ingredients: 'Ingrediënten',
+    servings: 'Aantal glazen',
     less: 'Minder',
     more: 'Meer',
     glasses: (n) => `${n} ${n === 1 ? 'glas' : 'glazen'}`,
@@ -743,7 +799,45 @@ const nl: UiStrings = {
     emptyTitle: 'Deze kaart is leeg.',
     emptyBody: 'Vraag de bar om een nieuwe code.',
     showToBar: 'Laat dit zien aan de bar',
-    backToMenu: 'Terug naar de kaart',
+    backToMenu: 'Menukaart',
+  },
+  update: {
+    title: 'Nieuwe versie beschikbaar',
+    body: 'Vernieuw om de laatste Barkaart te laden.',
+    action: 'Vernieuwen',
+    busy: 'Bezig…',
+  },
+  install: {
+    title: 'Installeer Barkaart',
+    body: 'Zet Barkaart op je beginscherm: snel te openen en werkt offline.',
+    install: 'Installeren',
+    notNow: 'Niet nu',
+    gotIt: 'Begrepen',
+    iosShare: { lead: 'Tik op', label: 'Delen', tail: 'onderin je scherm.' },
+    iosAddToHome: { lead: 'Kies', label: 'Zet op beginscherm', tail: '.' },
+    iosConfirm: { lead: 'Tik op', label: 'Voeg toe', tail: '. Klaar.' },
+  },
+  account: {
+    signedIn: 'Ingelogd',
+    syncing: 'Je bar en favorieten synchroniseren over je apparaten.',
+    logout: 'Uitloggen',
+    deleteAccount: 'Account verwijderen',
+    login: 'Inloggen',
+    register: 'Account aanmaken',
+    intro:
+      'Sla je bar en favorieten op en synchroniseer ze over je apparaten. Optioneel: de app werkt ook zonder account.',
+    email: 'E-mailadres',
+    emailInvalid: 'Voer een geldig e-mailadres in.',
+    password: 'Wachtwoord',
+    passwordTooShort: 'Minstens 8 tekens.',
+    toRegister: 'Nog geen account? Maak er een aan',
+    toLogin: 'Al een account? Log in',
+    signedInToast: 'Je bent ingelogd. Synchroniseren gestart.',
+    signedOutToast: 'Uitgelogd. Je bar blijft op dit apparaat bewaard.',
+    deleteMessage:
+      'Weet je zeker dat je je account en alle gesynchroniseerde gegevens definitief wilt verwijderen? Dit kan niet ongedaan worden gemaakt.',
+    deleteConfirm: 'Verwijderen',
+    deleted: 'Account verwijderd.',
   },
   titles: {
     discover: 'Ontdek · Barkaart',
@@ -792,7 +886,7 @@ const en: UiStrings = {
     lightMode: 'Light mode',
     darkMode: 'Dark mode',
     toggleTheme: 'Toggle theme',
-    toggleLanguage: 'Switch language',
+    toggleLanguage: (code, language) => `${code}, switch to ${language}`,
     menu: 'Menu',
     brandHome: 'Barkaart home',
     install: 'Install Barkaart',
@@ -936,7 +1030,7 @@ const en: UiStrings = {
     deleted: 'Cocktail deleted',
   },
   detail: {
-    back: '‹ Back',
+    back: 'Back',
     garnishPrefix: 'Garnish',
     favorite: 'Favorite',
     saveFavorite: 'Save',
@@ -946,6 +1040,7 @@ const en: UiStrings = {
     youStillMiss: (names) => `You're still missing ${names}`,
     addToBar: '+ Add to my bar',
     ingredients: 'Ingredients',
+    servings: 'Servings',
     less: 'Less',
     more: 'More',
     glasses: (n) => `${n} ${n === 1 ? 'glass' : 'glasses'}`,
@@ -1087,7 +1182,45 @@ const en: UiStrings = {
     emptyTitle: 'This menu is empty.',
     emptyBody: 'Ask the bar for a new code.',
     showToBar: 'Show this to the bar',
-    backToMenu: 'Back to the menu',
+    backToMenu: 'Menu',
+  },
+  update: {
+    title: 'New version available',
+    body: 'Refresh to load the latest Barkaart.',
+    action: 'Refresh',
+    busy: 'Refreshing…',
+  },
+  install: {
+    title: 'Install Barkaart',
+    body: 'Put Barkaart on your home screen: quick to open and works offline.',
+    install: 'Install',
+    notNow: 'Not now',
+    gotIt: 'Got it',
+    iosShare: { lead: 'Tap', label: 'Share', tail: 'at the bottom of your screen.' },
+    iosAddToHome: { lead: 'Choose', label: 'Add to Home Screen', tail: '.' },
+    iosConfirm: { lead: 'Tap', label: 'Add', tail: '. Done.' },
+  },
+  account: {
+    signedIn: 'Logged in',
+    syncing: 'Your bar and favorites sync across your devices.',
+    logout: 'Log out',
+    deleteAccount: 'Delete account',
+    login: 'Log in',
+    register: 'Create account',
+    intro:
+      'Save your bar and favorites and sync them across your devices. Optional: the app also works without an account.',
+    email: 'Email address',
+    emailInvalid: 'Enter a valid email address.',
+    password: 'Password',
+    passwordTooShort: 'At least 8 characters.',
+    toRegister: 'No account yet? Create one',
+    toLogin: 'Already have an account? Log in',
+    signedInToast: 'You are logged in. Syncing has started.',
+    signedOutToast: 'Logged out. Your bar stays saved on this device.',
+    deleteMessage:
+      'Are you sure you want to permanently delete your account and all synced data? This cannot be undone.',
+    deleteConfirm: 'Delete',
+    deleted: 'Account deleted.',
   },
   titles: {
     discover: 'Discover · Barkaart',

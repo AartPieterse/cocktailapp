@@ -1,11 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { LanguageService } from '../language.service';
 import { PwaService } from '../pwa.service';
 
 /**
  * Mobile install affordance for the PWA. Slides up from the bottom the first time a mobile
- * visitor lands on the site. Chromium shows a one-tap "Installeren" button; iOS Safari shows
- * the manual "Zet op beginscherm" steps (Apple exposes no install API). Dismissible + snoozed.
+ * visitor lands on the site. Chromium shows a one-tap install button; iOS Safari shows the
+ * manual "Add to Home Screen" steps (Apple exposes no install API). Dismissible + snoozed.
+ * Copy comes from the string table (`install`), in the display language.
  */
 @Component({
   selector: 'app-install-prompt',
@@ -14,7 +16,7 @@ import { PwaService } from '../pwa.service';
     @if (pwa.showInstall() && open()) {
       <div class="scrim" (click)="dismiss()"></div>
       <section class="sheet" role="dialog" aria-labelledby="install-title" aria-modal="false">
-        <button class="close" type="button" (click)="dismiss()" aria-label="Sluiten">
+        <button class="close" type="button" (click)="dismiss()" [attr.aria-label]="lang.t().common.close">
           <mat-icon>close</mat-icon>
         </button>
 
@@ -28,22 +30,22 @@ import { PwaService } from '../pwa.service';
             </svg>
           </span>
           <div>
-            <h2 id="install-title">Installeer Barkaart</h2>
-            <p class="sub">Zet Barkaart op je beginscherm: snel te openen en werkt offline.</p>
+            <h2 id="install-title">{{ t().title }}</h2>
+            <p class="sub">{{ t().body }}</p>
           </div>
         </div>
 
         @if (pwa.canInstall()) {
           <div class="actions">
             <button class="btn btn-primary" type="button" (click)="install()">
-              <mat-icon>get_app</mat-icon> Installeren
+              <mat-icon>get_app</mat-icon> {{ t().install }}
             </button>
-            <button class="btn btn-ghost" type="button" (click)="dismiss()">Niet nu</button>
+            <button class="btn btn-ghost" type="button" (click)="dismiss()">{{ t().notNow }}</button>
           </div>
         } @else {
           <ol class="steps">
             <li>
-              Tik op <strong>Delen</strong>
+              {{ t().iosShare.lead }} <strong>{{ t().iosShare.label }}</strong>
               <span class="ios-glyph" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
                   stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -51,12 +53,12 @@ import { PwaService } from '../pwa.service';
                   <path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7" />
                 </svg>
               </span>
-              onderin je scherm.
+              {{ t().iosShare.tail }}
             </li>
-            <li>Kies <strong>Zet op beginscherm</strong>.</li>
-            <li>Tik op <strong>Voeg toe</strong>. Klaar.</li>
+            <li>{{ t().iosAddToHome.lead }} <strong>{{ t().iosAddToHome.label }}</strong>{{ t().iosAddToHome.tail }}</li>
+            <li>{{ t().iosConfirm.lead }} <strong>{{ t().iosConfirm.label }}</strong>{{ t().iosConfirm.tail }}</li>
           </ol>
-          <button class="btn btn-ghost full" type="button" (click)="dismiss()">Begrepen</button>
+          <button class="btn btn-ghost full" type="button" (click)="dismiss()">{{ t().gotIt }}</button>
         }
       </section>
     }
@@ -94,12 +96,12 @@ import { PwaService } from '../pwa.service';
     }
     .close {
       position: absolute;
-      top: 14px;
-      right: 12px;
+      top: 11px;
+      right: 9px;
       display: grid;
       place-items: center;
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
       border: none;
       border-radius: 999px;
       background: none;
@@ -198,6 +200,8 @@ import { PwaService } from '../pwa.service';
 })
 export class InstallPrompt {
   protected readonly pwa = inject(PwaService);
+  protected readonly lang = inject(LanguageService);
+  protected readonly t = computed(() => this.lang.t().install);
   protected readonly open = signal(true);
 
   async install(): Promise<void> {

@@ -90,25 +90,31 @@ import { IngredientService } from '../../services/ingredient.service';
       margin: 12px 0 0;
       text-wrap: pretty;
     }
+    /* Both controls are full 44px lines, so wrapped rows touch but never overlap; the negative
+       margins keep the small text where it sat in the card. The height comes from a 20px line plus
+       12px padding, not from flex centring: a button centres its content its own way and sat half
+       a pixel to a pixel lower than the link beside it. */
     .foot {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 6px 14px;
-      margin-top: 12px;
+      gap: 0 14px;
+      margin: -2px 0 -14px;
+    }
+    .more,
+    .subject {
+      display: inline-block;
+      box-sizing: border-box;
+      min-height: 44px;
+      padding: 12px 0;
+      font: 600 0.75rem/20px var(--font-body);
+      color: var(--accent);
     }
     .more {
       background: none;
       border: none;
-      padding: 0;
       cursor: pointer;
-      font: 600 0.75rem var(--font-body);
-      color: var(--accent);
-    }
-    .subject {
-      font: 600 0.75rem var(--font-body);
-      color: var(--accent);
     }
     .subject:hover {
       text-decoration: underline;

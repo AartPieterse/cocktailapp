@@ -18,6 +18,7 @@ import {
   DIFFICULTIES,
   DIFFICULTY_LABELS,
   type Difficulty,
+  formatAmountRange,
   GLASSWARE,
   GLASSWARE_LABELS,
   type Glassware,
@@ -33,6 +34,7 @@ import { filter, startWith, switchMap, tap } from 'rxjs';
 import { LanguageService } from '../../core/language.service';
 import { IngredientService } from '../../services/ingredient.service';
 import { CocktailService } from '../../services/cocktail.service';
+import { BackLink } from '../../shared/back-link/back-link';
 
 type IngredientChoice = string | Ingredient;
 
@@ -49,9 +51,10 @@ type IngredientChoice = string | Ingredient;
     MatChipsModule,
     MatCheckboxModule,
     MatIconModule,
+    BackLink,
   ],
   template: `
-    <a class="back" routerLink="/cocktails"><mat-icon>arrow_back</mat-icon> {{ lang.t().form.backToCocktails }}</a>
+    <a appBackLink routerLink="/cocktails">{{ lang.t().form.backToCocktails }}</a>
     <h1>{{ editingId() ? lang.t().form.editTitle : lang.t().form.newTitle }}</h1>
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form">
@@ -141,7 +144,7 @@ type IngredientChoice = string | Ingredient;
           <ul class="added">
             @for (line of addedIngredients(); track $index) {
               <li>
-                <span class="amt">{{ line.amount }} {{ measureLabels()[line.unit] }}</span>
+                <span class="amt">{{ amountText(line) }} {{ measureLabels()[line.unit] }}</span>
                 <span class="nm">
                   {{ line.name }}
                   @if (line.optional) { <em>{{ lang.t().common.optional }}</em> }
@@ -206,17 +209,6 @@ type IngredientChoice = string | Ingredient;
     </form>
   `,
   styles: `
-    .back {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      color: var(--muted);
-      font-size: var(--step--1);
-      margin-bottom: var(--sp-3);
-    }
-    .back:hover {
-      color: var(--accent);
-    }
     .form {
       max-width: 760px;
     }
@@ -294,6 +286,10 @@ export class CocktailForm {
 
   readonly units = MEASURE_UNITS;
   readonly measureLabels = computed(() => MEASURE_LABELS[this.lang.locale()]);
+  /** A line's amount as the recipe page writes it: "0,5" in Dutch, "0.5" in English. */
+  amountText(line: CreateCocktailIngredient): string {
+    return line.amount === undefined ? '' : formatAmountRange(line.amount, line.amountMax, this.lang.locale());
+  }
   readonly glassware = GLASSWARE;
   readonly glassLabels = computed(() => GLASSWARE_LABELS[this.lang.locale()]);
   readonly methods = METHODS;
