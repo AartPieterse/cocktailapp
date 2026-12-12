@@ -3,8 +3,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { ToastService } from '../toast.service';
 
 /**
- * Renders the current {@link ToastService} toast, if any. Fixed at the bottom-centre, above the
- * mobile bottom nav. Tap to dismiss. See ToastService for when toasts are raised.
+ * Renders the current {@link ToastService} toast, if any. Tap to dismiss. See ToastService for when
+ * toasts are raised. It does not position itself: it lives in {@link NoticeDock}, stacked above
+ * the update prompt, so the two never overlap.
  */
 @Component({
   selector: 'app-toast',
@@ -24,14 +25,22 @@ import { ToastService } from '../toast.service';
     }
   `,
   styles: `
+    :host {
+      display: contents;
+    }
     .wrap {
-      position: fixed;
-      left: 50%;
-      bottom: 34px;
-      z-index: 60;
-      transform: translateX(-50%);
-      animation: toastin 0.34s ease both;
+      animation: toast-in 0.34s ease both;
       pointer-events: none;
+    }
+    @keyframes toast-in {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
     .toast {
       display: flex;
@@ -83,11 +92,6 @@ import { ToastService } from '../toast.service';
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    @media (max-width: 780px) {
-      .wrap {
-        bottom: calc(78px + env(safe-area-inset-bottom));
-      }
     }
   `,
 })
