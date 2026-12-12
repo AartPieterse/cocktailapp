@@ -913,7 +913,7 @@
       "name": "Casino",
       "description": "Een gin-sour van vóór de drooglegging, droog en licht nootachtig door de maraschino, met orange bitters die de finish optillen.",
       "instructions": [
-        "Doe alle ingrediënten in de shaker, shake goed met ijs en zeef in een gekoeld rocks glas met ijs."
+        "Doe alle ingrediënten in de shaker, shake goed met ijs en zeef in een gekoeld rocksglas met ijs."
       ],
       "garnish": "Garneer met een schilletje citroen en een maraschinokers."
     },
@@ -995,8 +995,8 @@
       "name": "Don's Special Daiquiri",
       "description": "Een tiki-blend van Don the Beachcomber, rijker en dikker dan een Daiquiri, met passievrucht die het optilt.",
       "instructions": [
-        "Blend kort (flash-blend) met crushed ice.",
-        "Schenk in een glas op voet en vul aan met crushed ice."
+        "Blend kort (flash-blend) met gemalen ijs.",
+        "Schenk in een glas op voet en vul aan met gemalen ijs."
       ],
       "garnish": "Een halve passievrucht"
     },
@@ -1536,7 +1536,7 @@
       "name": "Rabo de Galo",
       "description": "Braziliaans, en de naam betekent hanenstaart. Cachaça met vermout en Cynar: bitter, kruidig en weinig zoet.",
       "instructions": [
-        "Doe alle ingrediënten samen in een rocks glas.",
+        "Doe alle ingrediënten samen in een rocksglas.",
         "Voeg ijs toe en roer kort."
       ],
       "garnish": "Schilletje sinaasappel."
@@ -1752,8 +1752,8 @@
       "name": "Three Dots and a Dash",
       "description": "Morse voor de V van victorie, en de garnering spelt het uit. Een dichte tiki-blend uit Chicago in de jaren veertig.",
       "instructions": [
-        "Blend kort (flash-blend) met crushed ice.",
-        "Schenk in een glas op voet en vul aan met meer crushed ice."
+        "Blend kort (flash-blend) met gemalen ijs.",
+        "Schenk in een glas op voet en vul aan met meer gemalen ijs."
       ],
       "garnish": "Drie kersen en een stuk ananas."
     },
