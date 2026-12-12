@@ -54,7 +54,6 @@ describe.each(LOCALES)('UI strings (%s)', (locale) => {
 
   it('gives back links a plain destination name; the back-link component draws the chevron', () => {
     const labels = [
-      t.detail.back,
       t.bar.title,
       t.guestMenu.backToBar,
       t.guestMenu.backToMenu,

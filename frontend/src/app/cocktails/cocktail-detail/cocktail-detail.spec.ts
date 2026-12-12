@@ -127,6 +127,13 @@ describe('CocktailDetail adding what is missing', () => {
     };
   }
 
+  it('shows no banner when everything is in: the check beside every line says so', () => {
+    const { fixture } = render(['gin', 'lemon-juice', 'simple-syrup']);
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.banner')).toBeNull();
+    expect(root.querySelectorAll('.line .in-kast').length).toBe(3);
+  });
+
   it('offers one missing ingredient once: on its own line, not again in the banner', () => {
     const { bannerButtons, lineButtons, cabinet, fixture } = render(['gin', 'lemon-juice']);
     expect(bannerButtons().length).toBe(0);
@@ -148,5 +155,51 @@ describe('CocktailDetail adding what is missing', () => {
     expect(cabinet.has('lemon-juice')).toBe(true);
     expect(cabinet.has('simple-syrup')).toBe(true);
     expect(bannerButtons().length).toBe(0);
+  });
+});
+
+describe('CocktailDetail garnish note', () => {
+  const base = {
+    id: 'drink',
+    name: 'Drink',
+    servings: 1,
+    ingredients: [{ ingredientId: 'gin', name: 'Gin', amount: 5, unit: 'cl' }],
+  };
+
+  /** The note under the method, or null when there is none. */
+  function note(c: Cocktail): string | null {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: CocktailService, useValue: { getAll: () => of([c]), getOne: () => of(c) } },
+        { provide: IngredientService, useValue: { getAll: () => of([]) } },
+        { provide: AnalyticsService, useValue: { track: () => undefined } },
+      ],
+    });
+    TestBed.inject(LanguageService).set('en');
+    const fixture = TestBed.createComponent(CocktailDetail);
+    fixture.componentRef.setInput('id', c.id);
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).querySelector('.garnish')?.textContent?.trim() ?? null;
+  }
+
+  it('sits under the method when the method only says to garnish', () => {
+    const c = { ...base, garnish: 'Cherry and a lemon slice', instructions: ['Shake.', 'Strain and garnish.'] };
+    expect(note(c as unknown as Cocktail)).toContain('Cherry and a lemon slice');
+  });
+
+  it('is left out when the method already names it', () => {
+    const c = { ...base, garnish: 'Pineapple wedge', instructions: ['Blend.', 'Garnish with a pineapple wedge.'] };
+    expect(note(c as unknown as Cocktail)).toBeNull();
+  });
+
+  it('is left out when the recipe lists its garnish as lines', () => {
+    const c = {
+      ...base,
+      garnish: 'Lemon twist',
+      instructions: ['Stir.'],
+      ingredients: [...base.ingredients, { ingredientId: 'lemon', name: 'Lemon', unit: 'piece', role: 'garnish' }],
+    };
+    expect(note(c as unknown as Cocktail)).toBeNull();
   });
 });
