@@ -411,23 +411,26 @@ For a cocktail it is only free once the entry carries an authored `id`.
 
 - The canonical id space is **English** (`Locale = 'en' | 'nl'`).
 - Dutch is a **display overlay**, not a separate seed. `CatalogTranslations` (`{ version, ingredients,
-  cocktails, calls }`, the middle two keyed by id) is applied at display time by
-  `applyCatalogTranslations`, which overlays names/descriptions/instructions/notes/garnish and
+  cocktails, calls, lineNotes }`; `ingredients` and `cocktails` keyed by id) is applied at display
+  time by `applyCatalogTranslations`, which overlays names/descriptions/instructions/notes/garnish and
   rewrites each line's denormalized `name` to the translated base name (so `missing[]` reads in
   Dutch), leaving ids, matching, and the version untouched. A cocktail's `variations` are overlaid
   too, **keyed by `CocktailVariation.key`**; this was
   index-aligned once, which meant inserting a variation moved translated text onto its neighbour.
-- A line's **`call`** is overlaid from `calls`, keyed by the **canonical (English) call string
-  verbatim** (`{ "Sugar Syrup": "Suikersiroop" }`). That is the one overlay not keyed by an id,
-  because a line has none: it has no `key`, its position shifts when a line is added (the trap the
-  variation overlay fell into), and its `ingredientId` is not unique within a recipe (the Zombie
-  pours three dark rums). The wording is also what decides the Dutch, so the same English call reads
-  the same in every recipe. The authored source is `scripts/translations-nl-calls.mjs`: brands stay
-  as they are (Campari, Cointreau), a brand that qualifies a type keeps the Dutch base name in front
-  ("Maraschinolikeur (Luxardo)"), and a call that only restates its base reads as the Dutch base name.
-  Editing a call in the seed orphans its Dutch entry, which rule 20 below turns into a red build.
-  The recipe page (`call ?? name` on each line and in its "missing" summary) and the search box are
-  the only readers of `call`; the cards, the guest menu and Ontdek list base `name`s.
+- A line's **`call`** and **`note`** are overlaid from `calls` and `lineNotes`, each keyed by the
+  **canonical (English) text verbatim** (`{ "Sugar Syrup": "Suikersiroop" }`, `{ "Chilled":
+  "gekoeld" }`). These are the only overlays not keyed by an id, because a line has none: it has no
+  `key`, its position shifts when a line is added (the trap the variation overlay fell into), and its
+  `ingredientId` is not unique within a recipe (the Zombie pours three dark rums). The wording is
+  also what decides the Dutch, so the same English text reads the same in every recipe. The authored
+  source is `scripts/translations-nl-lines.mjs` (`NL_CALLS`, `NL_LINE_NOTES`): brands stay as they
+  are (Campari, Cointreau), a brand that qualifies a type keeps the Dutch base name in front
+  ("Maraschinolikeur (Luxardo)"), a call that only restates its base reads as the Dutch base name,
+  and a note is a lower-case fragment after the "·". The seed itself stays English: a call or note
+  written in Dutch there would show Dutch on the English page. Editing either in the seed orphans
+  its Dutch entry, which rule 20 below turns into a red build. Only the recipe page reads `note`
+  (`· note` after each line); it and the search box are the only readers of `call` (`call ?? name`
+  on each line and in the "missing" summary). The cards, the guest menu and Ontdek list base `name`s.
 - **A stale overlay can never corrupt display:** if the overlay `version` ≠ the catalog `version` (or
   the overlay is missing), the canonical English catalog is returned unchanged. The same holds per
   *entry*: an id with no overlay entry keeps its canonical English text.
@@ -445,12 +448,12 @@ For a cocktail it is only free once the entry carries an authored `id`.
     not have are never demanded out of nothing. It resolves the text through
     `scripts/translations-nl-text.mjs`, the **same** merge the harvester emits from, so the gate can
     neither demand text that would never ship nor pass text that does.
-  - **rule 20**: every distinct `call` a built recipe line carries needs an entry in
-    `scripts/translations-nl-calls.mjs`. Like rule 17 it counts entries, never differences, and it
-    warns on an entry no line uses any more (usually an English call that was edited).
+  - **rule 20**: every distinct `call` and `note` a built recipe line carries needs an entry in
+    `scripts/translations-nl-lines.mjs`. Like rule 17 it counts entries, never differences, and it
+    warns on an entry no line uses any more (usually English text that was edited).
 
   To close a gap: author in `scripts/translations-nl-ingredients.mjs` /
-  `scripts/translations-nl-calls.mjs` / `scripts/seed-data.mjs` /
+  `scripts/translations-nl-lines.mjs` / `scripts/seed-data.mjs` /
   `scripts/translations-nl-cocktails.json`, then `npm run build:catalog && npm run build:translations
   && npm run build:catalog` — the harvester reads the built catalog, so the build runs first and
   again afterwards to re-stamp `catalog.nl.json`.

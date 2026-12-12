@@ -27,9 +27,10 @@ you have on hand (**"Mijn bar"** / *"My bar"*), and it instantly shows which coc
 - **Mijn bar** is where you tick what you own; the wizard fills it for you on first run.
 - Your bar is persisted locally, so the app remembers what you have.
 - **Bilingual UI (🇳🇱 / 🇬🇧).** Every screen's chrome ships in Dutch and English with an in-app
-  language toggle. English is the canonical data language; Dutch names are a display overlay
-  (`catalog.nl.json`) that does **not yet cover the whole catalog — untranslated ingredients and
-  cocktails fall back to their English names**. Your choice is remembered locally.
+  language toggle. English is the canonical data language; the catalog's Dutch (names, recipe text,
+  ingredient lines) is a display overlay (`catalog.nl.json`) that covers the whole catalog, and
+  `npm run validate:seed` fails the build when something new arrives without Dutch. Your choice is
+  remembered locally.
 
 ## Background
 
@@ -305,7 +306,7 @@ barkaart/
 ├─ shared/                  @cocktailapp/shared — domain types, enums, localized labels + UI strings (nl/en), makeable/catalog logic
 ├─ backend/                 NestJS + Mongoose API (catalog CRUD, makeable, catalog, auth, /me sync, analytics, admin)
 ├─ frontend/                Angular PWA — Ontdek (home), Mijn bar, wizard, cocktails, ingredienten
-├─ scripts/                 build-catalog · validate-seed · build-translations-nl (+ -ingredients/-calls/-text) · db-ping/count/seed/shell
+├─ scripts/                 build-catalog · validate-seed · build-translations-nl (+ -ingredients/-lines/-text) · db-ping/count/seed/shell
 │                           (+ import-mocktails ← mocktails-source.json, rewrites the seed; archived
 │                           one-shots build-iba-seed · fold-seed; seed-data.mjs = Dutch-text source)
 ├─ deploy/                  Docker Compose self-hosting stack (api + mongo, + a Caddy `web` that serves the SPA
