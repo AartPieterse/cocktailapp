@@ -86,10 +86,13 @@ const lock = {
 writeFileSync(LOCK, JSON.stringify(lock, null, 2) + '\n', 'utf8');
 
 const staples = ingredients.filter((i) => i.isStaple).length;
+// Distinct line calls this build ships, against how many of them the Dutch overlay words.
+const shippedCalls = new Set(cocktails.flatMap((c) => c.ingredients.map((l) => l.call).filter(Boolean)));
+const dutchCalls = [...shippedCalls].filter((call) => Object.hasOwn(nlSource.calls ?? {}, call)).length;
 console.log(`Catalog v${version} written to ${OUTPUTS.length} sinks (+ nl overlay):`);
 for (const out of OUTPUTS) console.log(`  - ${out.slice(root.length + 1).replace(/\\/g, '/')}`);
 console.log(`  ingredients: ${ingredients.length} (${staples} staples)`);
 console.log(`  cocktails:   ${cocktails.length}`);
 console.log(
-  `  nl overlay:  ${Object.keys(nlSource.cocktails ?? {}).length} cocktails, ${Object.keys(nlSource.ingredients ?? {}).length} ingredients`,
+  `  nl overlay:  ${Object.keys(nlSource.cocktails ?? {}).length} cocktails, ${Object.keys(nlSource.ingredients ?? {}).length} ingredients, ${dutchCalls}/${shippedCalls.size} calls`,
 );

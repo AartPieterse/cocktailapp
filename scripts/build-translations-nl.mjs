@@ -18,14 +18,19 @@
  *     Every emitted key is checked against the built catalog and an unknown one FAILS the run —
  *     a silent skip here is exactly how a hand-written Dutch variation string went missing before.
  *
- * Re-run after editing translations-nl-ingredients.mjs or seed-data.mjs, then rebuild the
- * catalog. Usage:
+ *   - each recipe line's `call` wording comes from scripts/translations-nl-calls.mjs, keyed by the
+ *     canonical call string (lines have no id of their own). Only calls some line in the built
+ *     catalog actually uses are emitted; coverage is enforced by validate-seed.mjs rule 20.
+ *
+ * Re-run after editing translations-nl-ingredients.mjs, translations-nl-calls.mjs or seed-data.mjs,
+ * then rebuild the catalog. Usage:
  *   node scripts/build-translations-nl.mjs            # write scripts/translations-nl.json
  *   node scripts/build-translations-nl.mjs --check    # exit 1 if the file on disk is stale
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NL_CALLS } from './translations-nl-calls.mjs';
 import { NL_INGREDIENTS } from './translations-nl-ingredients.mjs';
 import { resolveDutchCocktails } from './translations-nl-text.mjs';
 
@@ -57,7 +62,21 @@ if (keyErrors.length) {
   process.exit(1);
 }
 
-const out = { ingredients, cocktails };
+// Line calls: the Dutch wording for every canonical call a line in the built catalog uses, in the
+// authored order of translations-nl-calls.mjs (deterministic, and independent of ICU collation).
+const usedCalls = new Set(
+  catalog.cocktails.flatMap((c) => c.ingredients.map((l) => l.call).filter(Boolean)),
+);
+const calls = {};
+for (const [call, dutch] of Object.entries(NL_CALLS)) {
+  if (usedCalls.has(call) && dutch) calls[call] = dutch;
+}
+const missingCalls = [...usedCalls].filter((call) => !Object.hasOwn(calls, call));
+if (missingCalls.length) {
+  console.warn(`  ⚠ no NL wording for call(s): ${missingCalls.map((c) => `"${c}"`).join(', ')}`);
+}
+
+const out = { ingredients, cocktails, calls };
 const target = join(here, 'translations-nl.json');
 const rendered = JSON.stringify(out, null, 2) + '\n';
 
@@ -83,3 +102,4 @@ console.log(
   `  cocktails:   ${stats.curated + stats.supplement}/${catalog.cocktails.length} with Dutch text ` +
     `(${stats.curated} curated + ${stats.supplement} supplement; rest fall back to English)`,
 );
+console.log(`  calls:       ${Object.keys(calls).length}/${usedCalls.size} translated`);
