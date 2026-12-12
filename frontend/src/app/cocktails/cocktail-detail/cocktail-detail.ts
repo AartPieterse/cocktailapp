@@ -22,6 +22,7 @@ import {
   MEASURE_LABELS,
   METHOD_LABELS,
   missingLines,
+  stockOf,
 } from '@cocktailapp/shared';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { AnalyticsService } from '../../core/analytics.service';
@@ -124,7 +125,7 @@ import { environment } from '../../../environments/environment';
                   </div>
                 }
               </div>
-              @for (i of c.ingredients; track i.ingredientId + i.name) {
+              @for (i of recipeLines(); track i.ingredientId + i.name) {
                 <div class="line">
                   <span class="glyph"><app-ingredient-glyph [ingId]="i.ingredientId" [cat]="ingCat(i)" /></span>
                   <div class="meas">{{ scaled(i) }} {{ unitLabel(i) }}</div>
@@ -141,6 +142,32 @@ import { environment } from '../../../environments/environment';
                 </div>
               }
             </div>
+
+            <!-- Garnish lines never decide whether the drink can be made, so they live apart from the
+                 recipe: no amounts (the garnish text above says how), only whether you have them. -->
+            @if (garnishLines().length) {
+              <div class="sec-label">
+                {{ lang.t().detail.garnishPrefix }}
+                <span class="sec-note">· {{ lang.t().detail.garnishNote }}</span>
+              </div>
+              <div class="lines">
+                @for (i of garnishLines(); track i.ingredientId) {
+                  <div class="line garnish-line">
+                    <span class="glyph"><app-ingredient-glyph [ingId]="i.ingredientId" [cat]="ingCat(i)" /></span>
+                    <div class="iname">
+                      {{ i.call ?? i.name }}
+                      @for (alt of i.alternativeIds ?? []; track alt) { / {{ ingName(alt) }} }
+                      @if (i.optional) { <em class="opt">{{ lang.t().detail.optional }}</em> }
+                    </div>
+                    @if (inBar(i)) {
+                      <span class="in-kast">{{ lang.t().detail.inBar }}</span>
+                    } @else {
+                      <button class="add-line no-print" (click)="add(i)">{{ lang.t().detail.add }}</button>
+                    }
+                  </div>
+                }
+              </div>
+            }
 
             <div class="sec-label">{{ lang.t().detail.preparation }}</div>
             <div class="steps">
@@ -376,6 +403,21 @@ import { environment } from '../../../environments/environment';
     .lines {
       margin-top: 8px;
       max-width: 520px;
+    }
+    .sec-note {
+      letter-spacing: normal;
+      text-transform: none;
+      font-weight: 500;
+    }
+    .garnish-line {
+      padding: 7px 0;
+    }
+    .garnish-line .glyph {
+      width: 26px;
+      height: 26px;
+    }
+    .garnish-line .iname {
+      font-size: 0.938rem;
     }
     .controls {
       display: flex;
@@ -680,6 +722,10 @@ export class CocktailDetail {
       ),
   );
 
+  /** The recipe proper, and the garnish lines that are shown — and never required — apart from it. */
+  readonly recipeLines = computed(() => this.cocktail()?.ingredients.filter((i) => i.role !== 'garnish') ?? []);
+  readonly garnishLines = computed(() => this.cocktail()?.ingredients.filter((i) => i.role === 'garnish') ?? []);
+
   /** Required lines still missing — via the shared rule (honours alternativeIds + substitutes). */
   private readonly missing = computed(() => {
     const c = this.cocktail();
@@ -699,7 +745,8 @@ export class CocktailDetail {
    */
   readonly fact = computed(() => {
     const c = this.cocktail();
-    return c ? factForCocktail(c.id, c.ingredients.map((i) => i.ingredientId)) : null;
+    // A bottle fact, not a garnish fact: a lemon twist is no reason to talk about lemons.
+    return c ? factForCocktail(c.id, this.recipeLines().map((i) => i.ingredientId)) : null;
   });
 
   constructor() {
@@ -756,11 +803,13 @@ export class CocktailDetail {
     const avail = this.availableIds();
     return avail.has(i.ingredientId) || (i.alternativeIds?.some((id) => avail.has(id)) ?? false);
   }
+  /** The cabinet holds stock items, so "add espresso" ticks koffie — the tile that covers it. */
+  private readonly stock = computed(() => stockOf(this.ingredients()));
   add(i: CocktailIngredient): void {
-    this.cabinet.toggle(i.ingredientId, true);
+    this.cabinet.toggle(this.stock()(i.ingredientId), true);
   }
   addAllMissing(): void {
-    for (const i of this.missing()) this.cabinet.toggle(i.ingredientId, true);
+    for (const i of this.missing()) this.cabinet.toggle(this.stock()(i.ingredientId), true);
   }
 
   isFav(c: Cocktail): boolean {

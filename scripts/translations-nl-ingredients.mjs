@@ -19,7 +19,6 @@ export const NL_INGREDIENTS = {
   tequila: 'Tequila', mezcal: 'Mezcal', bourbon: 'Bourbon whiskey', 'rye-whiskey': 'Rye whiskey',
   'irish-whiskey': 'Ierse whiskey', scotch: 'Scotch whisky', brandy: 'Brandy', cognac: 'Cognac',
   calvados: 'Calvados', pisco: 'Pisco', cachaca: 'Cachaça', grappa: 'Grappa', absinthe: 'Absint',
-  pernod: 'Pernod',
   // liqueurs
   'triple-sec': 'Triple sec', amaretto: 'Amaretto', amaro: 'Amaro', aperol: 'Aperol',
   'apricot-brandy': 'Abrikozenlikeur', benedictine: 'Bénédictine', 'cherry-liqueur': 'Kersenlikeur',
@@ -42,8 +41,7 @@ export const NL_INGREDIENTS = {
   'lime-juice': 'Vers limoensap', 'lemon-juice': 'Vers citroensap', 'orange-juice': 'Vers sinaasappelsap',
   'pineapple-juice': 'Ananassap', 'cranberry-juice': 'Cranberrysap', 'grapefruit-juice': 'Grapefruitsap',
   'tomato-juice': 'Tomatensap', 'sugar-cane-juice': 'Suikerrietsap', 'peach-puree': 'Perzikpuree',
-  'passion-fruit-puree': 'Passievruchtpuree', 'passion-fruit-juice': 'Passievruchtsap',
-  'apple-juice': 'Appelsap',
+  'passion-fruit-puree': 'Passievruchtpuree', 'apple-juice': 'Appelsap',
   // syrups (passion fruit)
   'passion-fruit-syrup': 'Passievruchtsiroop',
   // syrups
@@ -59,12 +57,14 @@ export const NL_INGREDIENTS = {
   // seasoning
   salt: 'Zout', pepper: 'Peper', 'celery-salt': 'Selderijzout', tabasco: 'Tabasco',
   'worcestershire-sauce': 'Worcestershiresaus', 'orange-flower-water': 'Oranjebloesemwater',
-  'vanilla-extract': 'Vanille-extract', 'black-pepper': 'Zwarte peper', cardamom: 'Kardemom',
+  'vanilla-extract': 'Vanille-extract', cardamom: 'Kardemom',
   cinnamon: 'Kaneel', nutmeg: 'Nootmuskaat',
   // produce
   mint: 'Munt', ginger: 'Gember', 'chili-pepper': 'Chilipeper', basil: 'Basilicum',
   'maraschino-cherry': 'Cocktailkers', strawberries: 'Aardbeien',
   pineapple: 'Ananas', orange: 'Sinaasappel', lemon: 'Citroen', cloves: 'Kruidnagel',
+  lime: 'Limoen', grapefruit: 'Grapefruit', 'passion-fruit': 'Passievrucht', berries: 'Verse bessen',
+  celery: 'Bleekselderij', olive: 'Olijf',
   sherry: 'Sherry',
   // pantry & other
   sugar: 'Suiker', water: 'Water', coffee: 'Koffie', espresso: 'Espresso',

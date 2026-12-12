@@ -7,6 +7,7 @@ import {
   CATEGORY_LABELS_PLURAL,
   computeMakeable,
   expandCabinet,
+  toStockIds,
   type Cocktail,
   type Ingredient,
 } from '@cocktailapp/shared';
@@ -74,6 +75,9 @@ const CHIP_LIMIT = 8;
                     [cat]="chip.ingredient.category"
                 /></span>
                 {{ chip.ingredient.name }}
+                @if (chip.covers.length) {
+                  <span class="covers">+ {{ coversLabel(chip.covers) }}</span>
+                }
               </button>
             } @empty {
               <p class="muted">
@@ -228,6 +232,11 @@ const CHIP_LIMIT = 8;
       flex: none;
       display: block;
     }
+    /* What the chip also covers (Koffie + espresso): there, but quieter than the name itself. */
+    .covers {
+      font-weight: 500;
+      opacity: 0.75;
+    }
     .more {
       margin-top: 16px;
       background: none;
@@ -367,6 +376,8 @@ export class Wizard {
       staplesHint: t.staplesHint,
       spiritsTitle: t.spiritsTitle,
       spiritsHint: t.spiritsHint,
+      garnishTitle: t.garnishTitle,
+      garnishHint: t.garnishHint,
     });
   });
 
@@ -418,7 +429,9 @@ export class Wizard {
 
     this.ingredientService.getAll().subscribe((list) => {
       this.ingredients.set(list);
-      this.cabinetAtStart = new Set(this.cabinet.ids());
+      // In stock items: an id with no chip of its own (espresso) would be ticked yet impossible to
+      // untick here, so it starts out as the chip that covers it (koffie).
+      this.cabinetAtStart = new Set(toStockIds(this.cabinet.ids(), list));
       const init = new Set(this.cabinetAtStart);
       // First run: pre-check the pantry staples so building a bar is fast. This ticks every staple,
       // including the ones the wizard no longer asks about (ice, salt, the spices) — they cannot
@@ -464,6 +477,10 @@ export class Wizard {
         this.analytics.track(`wizard_step_${i + 1}` as const);
       }
     });
+  }
+
+  coversLabel(covers: Ingredient[]): string {
+    return covers.map((i) => i.name).join(', ');
   }
 
   onSearch(event: Event): void {

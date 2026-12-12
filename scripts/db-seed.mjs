@@ -58,6 +58,7 @@ try {
     isStaple: ing.isStaple ?? false,
     ...(ing.parentId ? { parentId: ing.parentId } : {}),
     ...(ing.substitutes?.length ? { substitutes: ing.substitutes } : {}),
+    ...(ing.madeFrom ? { madeFrom: ing.madeFrom } : {}),
     ...(ing.aliases?.length ? { aliases: ing.aliases } : {}),
     ...(ing.abv !== undefined ? { abv: ing.abv } : {}),
     createdAt: now,

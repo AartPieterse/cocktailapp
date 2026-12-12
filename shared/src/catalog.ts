@@ -34,6 +34,8 @@ export interface RawCatalogIngredient {
   isStaple?: boolean;
   parentId?: string;
   substitutes?: string[];
+  /** Id of the stock item this ingredient is made from (see `Ingredient.madeFrom`). */
+  madeFrom?: string;
   aliases?: string[];
   /** Alcohol by volume, percent. Authored only where an ingredient contains alcohol. */
   abv?: number;
@@ -270,6 +272,7 @@ export function buildCatalog(
         isStaple: ing.isStaple ?? false,
         ...(ing.parentId ? { parentId: ing.parentId } : {}),
         ...(ing.substitutes?.length ? { substitutes: ing.substitutes } : {}),
+        ...(ing.madeFrom ? { madeFrom: ing.madeFrom } : {}),
         ...(ing.aliases?.length ? { aliases: ing.aliases } : {}),
         ...(typeof ing.abv === 'number' ? { abv: ing.abv } : {}),
       };

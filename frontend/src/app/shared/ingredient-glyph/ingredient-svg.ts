@@ -72,7 +72,7 @@ const COLORS: Record<string, string> = {
   gin: '#E7EFEA', vodka: '#E9EFF1', 'white-rum': '#EFE7D2', 'dark-rum': '#8A5A2C', tequila: '#ECE4C6',
   bourbon: '#C57A22', 'rye-whiskey': '#C57A22', 'irish-whiskey': '#D08A34', scotch: '#B5701E',
   cognac: '#9E5320', brandy: '#9E5320', calvados: '#C57A22', mezcal: '#E6DDC4', cachaca: '#EFE7D2',
-  pisco: '#ECE4C6', grappa: '#E9EFF1', absinthe: '#8FB63C', pernod: '#C9D46A',
+  pisco: '#ECE4C6', grappa: '#E9EFF1', absinthe: '#8FB63C',
   // liqueurs
   campari: '#B4231A', aperol: '#E8712A', amaretto: '#B5732E', 'coffee-liqueur': '#3A241A',
   'creme-de-cacao': '#6B4A2E', 'creme-de-cassis': '#5E1E3E', 'creme-de-menthe': '#4E9E5A',
@@ -98,8 +98,11 @@ const COLORS: Record<string, string> = {
   'angostura-bitters': '#7A2A1E', 'orange-bitters': '#D9772A', 'peychauds-bitters': '#9A2A1E',
   // dairy
   cream: '#F3ECD9', 'coconut-cream': '#F0EAD8', 'egg-white': '#F3EEDF', 'egg-yolk': '#F0B93A',
-  // garnish
-  mint: '#3E7D34', ginger: '#E3C07A', 'chili-pepper': '#C0392B',
+  // produce & garnish
+  mint: '#3E7D34', ginger: '#E3C07A', 'chili-pepper': '#C0392B', basil: '#4E8A3A',
+  lemon: '#E9C84A', orange: '#E8862B', lime: '#8FB63C', grapefruit: '#E8735A', pineapple: '#E6C24A',
+  'passion-fruit': '#6B3A5E', berries: '#5E1E3E', celery: '#9DBF6A', olive: '#8FA23C',
+  'maraschino-cherry': '#B11B2A',
   // seasoning
   salt: '#EDEAE1', 'celery-salt': '#E0DCC8', pepper: '#5A4A3A', tabasco: '#C0392B',
   'worcestershire-sauce': '#5E2E1E', 'orange-flower-water': '#EFE7D2', 'vanilla-extract': '#8A5A2C',
@@ -109,11 +112,13 @@ const COLORS: Record<string, string> = {
 
 const CAT_COLOR: Record<string, string> = {
   spirit: '#EAEFE9', liqueur: '#B5732E', wine: '#E7DFB2', mixer: '#E6EEF0', juice: '#EFC24A',
-  syrup: '#EDE6D0', bitters: '#7A2A1E', dairy: '#F2ECD9', seasoning: '#EAE3D4', garnish: '#8FB63C', other: '#DCEAEC',
+  syrup: '#EDE6D0', bitters: '#7A2A1E', dairy: '#F2ECD9', seasoning: '#EAE3D4', produce: '#8FB63C', garnish: '#8FB63C',
+  other: '#DCEAEC',
 };
 
 const KIND: Record<string, string> = {
-  mint: 'mint', ginger: 'wedge', 'chili-pepper': 'wedge',
+  mint: 'mint', basil: 'mint', ginger: 'wedge', 'chili-pepper': 'wedge', pineapple: 'wedge',
+  'maraschino-cherry': 'cherry', olive: 'cherry', berries: 'cherry',
   salt: 'salt', 'celery-salt': 'salt', pepper: 'salt', sugar: 'salt',
   water: 'ice', coffee: 'espresso', espresso: 'espresso',
   'sparkling-wine': 'champagne',
@@ -123,7 +128,8 @@ const KIND: Record<string, string> = {
 
 const CAT_KIND: Record<string, string> = {
   spirit: 'bottle', liqueur: 'roundbottle', wine: 'bottle', mixer: 'soda', juice: 'juice',
-  syrup: 'shortbottle', bitters: 'dropper', dairy: 'shortbottle', seasoning: 'dropper', garnish: 'wheel', other: 'ice',
+  syrup: 'shortbottle', bitters: 'dropper', dairy: 'shortbottle', seasoning: 'dropper', produce: 'wheel', garnish: 'wheel',
+  other: 'ice',
 };
 
 function kindFor(id: string | undefined, cat: string | undefined): string {

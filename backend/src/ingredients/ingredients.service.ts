@@ -73,6 +73,13 @@ export class IngredientsService {
         `Ingredient wordt gebruikt in ${usedBy} cocktail${usedBy === 1 ? '' : 's'} en kan niet worden verwijderd.`,
       );
     }
+    // Nor strand what is made from it: those ingredients have no tile of their own.
+    const madeFromIt = await this.ingredientModel.countDocuments({ madeFrom: id }).exec();
+    if (madeFromIt > 0) {
+      throw new ConflictException(
+        `Er ${madeFromIt === 1 ? 'wordt 1 ingrediënt' : `worden ${madeFromIt} ingrediënten`} van gemaakt; het kan niet worden verwijderd.`,
+      );
+    }
     const deleted = await this.ingredientModel.findByIdAndDelete(id).exec();
     if (!deleted) {
       throw new NotFoundException(`Ingredient ${id} not found`);

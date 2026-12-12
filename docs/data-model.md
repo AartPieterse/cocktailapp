@@ -30,6 +30,7 @@ interface Ingredient {
   isStaple?: boolean;      // pantry basic, pre-checked in the wizard
   parentId?: string;       // a specific base (old-tom-gin) → a broader one (gin)
   substitutes?: string[];  // explicit swap ids
+  madeFrom?: string;       // the stock item it is made from (espresso → coffee); no tile of its own
   aliases?: string[];
   createdAt?: string;
   updatedAt?: string;
@@ -86,7 +87,7 @@ per-locale label map — `Record<Locale, Record<…, string>>`, filled for both 
 | Type | Values |
 | --- | --- |
 | `MeasureUnit` (17) | `part` `ml` `cl` `oz` `piece` `cube` `drop` `dash` `splash` `pinch` `teaspoon` `tablespoon` `barspoon` `slice` `wedge` `sprig` `topup` |
-| `IngredientCategory` (11) | `spirit` `liqueur` `wine` `mixer` `juice` `syrup` `bitters` `dairy` `seasoning` `garnish` `other` |
+| `IngredientCategory` (12) | `spirit` `liqueur` `wine` `mixer` `juice` `syrup` `bitters` `dairy` `seasoning` `produce` `garnish` `other` |
 | `Glassware` (11) | `coupe` `martini` `rocks` `highball` `collins` `nick_and_nora` `flute` `wine` `hurricane` `mug` `shot` |
 | `Method` (6) | `build` `shaken` `stirred` `blended` `muddled` `layered` |
 | `Difficulty` (3) | `easy` `medium` `advanced` |
@@ -179,11 +180,44 @@ directly instead of re-deriving the rule: that duplication is how the detail pag
 from the list. Like `computeMakeable` it expects an already-**expanded** cabinet if substitutions are to
 count.
 
+## Garnish: never required, asked last
+
+**A garnish never decides whether you can make a drink.** That is a product decision (October 2026),
+and the data follows it in two places:
+
+- **The category says what an item is; the role says what a line does.** `produce` holds the fresh
+  things that go *into* a drink (mint muddled in a Mojito, basil shaken in a Basil Smash, ginger,
+  citrus fruit) and stays required wherever a recipe line needs it. `garnish` holds items that are
+  only ever decoration (cocktail cherry, olive). Before the split, all of these sat under a wizard
+  step called "Garnering" whose ticks blocked thirteen drinks, which read as garnish being required.
+- **The cocktail's `garnish` text is structured into `role: "garnish"` lines** on catalog bases:
+  the text says *how* to garnish, the lines say *what with*. A garnish line carries no amount, never
+  repeats a base the recipe already has (`validate-seed` fails on that), may list an "or" in
+  `alternatives` (Dry Martini: lemon or olive), and may be `optional` where the text says so. A
+  one-off with no base (an apple slice, white grapes, an unspecified "citrus") stays prose.
+  `missingLines` already skips the role, so no makeable answer moved: verified over 4,000 random
+  cabinets when the lines were added.
+
+Where it shows:
+
+- **Wizard:** a last pane, *"En voor de garnering?"* (`GARNISH_STEP` in
+  `frontend/src/app/bar/wizard/wizard-steps.ts`), lists every non-staple stock item a garnish line
+  calls for, most-used first and narrowed by the chosen spirits like every other step. It is the
+  only pane whose ticks never move the payoff line, and the only one that asks about items
+  `recipeUseCount` scores zero. An item can appear in an earlier pane too (lemon is required in a
+  Sherry Cobbler); it is the same tick.
+- **Recipe page:** garnish lines leave the ingredient list for their own block, *"Garnering · niet
+  nodig om te maken"*, with ✓ or "+ Toevoegen" per item and no measures.
+- **Glass art and the trivia card** read only the lines that are in the glass (`drinkIds` in
+  `cocktail-visual.ts`). The drawn garnish still comes from the garnish text, so a lemon twist never
+  tints, fizzes or fills anything.
+
 ## Substitutes (opt-in)
 
-`expandCabinet(availableIngredientIds, ingredients, opts)` is a separate, opt-in pass run **before**
-`computeMakeable` (behind the UI's *"Vervangers meetellen"* toggle, default **on**). With substitutes
-off it just de-duplicates ids. With substitutes on it is **bidirectional**:
+`expandCabinet(availableIngredientIds, ingredients, opts)` is a separate pass run **before**
+`computeMakeable`; its substitution part sits behind the UI's *"Vervangers meetellen"* toggle
+(default **on**). With substitutes off it only de-duplicates ids and adds what stocked items are
+made from (see [Stock items](#stock-items-madefrom)). With substitutes on it is **bidirectional**:
 
 1. stocking a **child** adds its `parentId` (a specific base satisfies a generic call),
 2. explicit `substitutes` ids are added,
@@ -197,9 +231,47 @@ Today's seed authors this machinery sparsely: **1** ingredient has a `parentId` 
 `substitutes`, so flipping the toggle changes almost nothing on current data. A substitution that
 "doesn't work" is usually one that was never written.
 
-## Variations, and the five things that look like one
+## Stock items: `madeFrom`
 
-Five separate mechanisms in this model describe "almost the same drink". They are deliberately
+A recipe and a cupboard do not count the same things. A recipe calls for *espresso*; a person owns
+*coffee*. `madeFrom` records that: `espresso.madeFrom = "coffee"` means **whoever owns coffee can
+make espresso without buying anything else**. That sentence is the authoring test. Water, heat and
+equipment do not count as buying something; a second ingredient does.
+
+An ingredient without `madeFrom` is a **stock item**: something a person buys, and therefore a tile.
+An ingredient with one keeps its own id, its own recipe lines, its own `call` and its own entry on
+the Ingrediënten page, but it has no tile. Ticking its stock item covers it:
+
+- **Matching:** `expandCabinet` always adds every ingredient made from a stocked item. It does
+  this before the substitutes toggle is even consulted, because this is a fact about the cupboard,
+  not a swap the user opted into. `computeMakeable` is untouched.
+- **Wizard and Mijn bar** (`isStockItem`, `madeFromIndex` in `shared/src/stock.ts`) show stock items
+  only. A made-from ingredient's recipe lines count toward its stock item's chip ("popular first",
+  relevance to the chosen spirits), the chip reads *Koffie + Espresso*, and the wizard search finds
+  it by either name.
+- **The cabinet holds stock items.** "Add to my bar" on a recipe page ticks the stock item.
+  `StockFold` (`frontend/src/app/core/stock-fold.service.ts`) rewrites any other id it finds, such
+  as one stored before the ingredient gained its `madeFrom` or one adopted from the server by sync,
+  so nothing ends up ticked with no tile to untick it. That is what makes grouping safe *after*
+  launch: a cabinet that holds `lemon-juice` today keeps working if lemon juice later becomes
+  `madeFrom: "lemon"`.
+
+It is **one level and one way**. A stock item is never itself made from something, and owning
+espresso does not imply owning coffee. `validate-seed` fails on a dangling, self-referencing or
+chained `madeFrom`, and on a made-from staple (put `isStaple` on the stock item: it is the tile that
+gets pre-ticked). Reaching a made-from ingredient also reaches its stock item, for the orphan check.
+
+Two questions decide between this and the alternatives:
+
+- *Is it the same thing under another name?* Then it is an `alias`, or a **merge** with a `call` on
+  the line (Pernod → absinthe). There is no second id.
+- *Can you make it from the other, with nothing else to buy?* Then use `madeFrom`. If it is merely
+  an acceptable swap ("brandy will do for cognac"), use `parentId`/`substitutes` and let the toggle
+  decide.
+
+## Variations, and the six things that look like one
+
+Six separate mechanisms in this model describe "almost the same drink". They are deliberately
 distinct, and the difference that matters is **whether it changes a makeability answer**:
 
 | Mechanism | Where | Affects makeable? | Means |
@@ -208,6 +280,7 @@ distinct, and the difference that matters is **whether it changes a makeability 
 | `CocktailIngredient.alternativeIds` | on a recipe line | **Yes** | an "X or Y" line — either satisfies *this* recipe |
 | `Ingredient.parentId` | on a base | via `expandCabinet` | a specific base standing in for a broader call |
 | `Ingredient.substitutes` | on a base | via `expandCabinet` | an explicit acceptable swap |
+| `Ingredient.madeFrom` | on a base | **Yes**, always (`expandCabinet`) | made from a stock item you own; shares its tile |
 | `Ingredient.aliases` | on a base | No | folded spellings and brands, for the search box |
 
 Reach for `alternativeIds` when the recipe itself says "or". Reach for `variations` when the result
@@ -298,7 +371,8 @@ totals — ingredients, staples, cocktails and NL overlay coverage — on every 
 the build pipeline.
 
 What the seed authors is thinner than the model allows — a handful of lines carry `alternativeIds`,
-a handful of cocktails carry `variations`, and line roles are rare. Worth knowing before debugging a
+a handful of cocktails carry `variations`, and `seasoning` roles are rare (garnish lines are not:
+most cocktails have some). Worth knowing before debugging a
 feature that may simply have no data behind it. **Do not copy counts into prose:** `npm run
 validate:seed` prints the live totals and is the authority.
 

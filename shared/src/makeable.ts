@@ -1,5 +1,6 @@
 import { Cocktail, CocktailIngredient, MakeableResult } from './cocktail';
 import { Ingredient } from './ingredient';
+import { addMadeFrom } from './stock';
 
 /**
  * The required ingredient lines of a single cocktail that the available set does NOT satisfy.
@@ -78,8 +79,10 @@ export function computeMakeable(
  * result straight into {@link computeMakeable}. This is deliberately *outside* `computeMakeable`
  * (whose locked three-arg signature must not change) and is an opt-in nicety, not a hero requirement.
  *
- * With `opts.substitutes` off (the default) it just de-duplicates the input, so callers can wire it
- * unconditionally. With it on:
+ * Always, whatever the toggle: a stock item brings every ingredient made from it (`coffee` →
+ * `espresso`, see `stock.ts`). That is not a substitution but what the cabinet tile means, so it is
+ * never behind the opt-in. Beyond that, with `opts.substitutes` off (the default) the input is just
+ * de-duplicated, so callers can wire it unconditionally. With it on:
  *   - stocking a child (`old-tom-gin`, `parentId: 'gin'`) also satisfies its parent (`gin`);
  *   - stocking a parent (`gin`) also satisfies every child that names it as `parentId`;
  *   - explicit `substitutes` ids are added.
@@ -87,10 +90,11 @@ export function computeMakeable(
  */
 export function expandCabinet(
   availableIngredientIds: string[],
-  ingredients: Pick<Ingredient, 'id' | 'parentId' | 'substitutes'>[],
+  ingredients: Pick<Ingredient, 'id' | 'parentId' | 'substitutes' | 'madeFrom'>[],
   opts: { substitutes?: boolean } = {},
 ): string[] {
   const set = new Set(availableIngredientIds);
+  addMadeFrom(set, ingredients);
   if (!opts.substitutes) return [...set];
   const byId = new Map(ingredients.map((i) => [i.id, i]));
   for (const id of [...set]) {
@@ -103,5 +107,6 @@ export function expandCabinet(
     // stock the generic → its specific calls are satisfied
     if (ing.parentId && set.has(ing.parentId)) set.add(ing.id);
   }
+  addMadeFrom(set, ingredients); // a substitute can itself be a stock item
   return [...set];
 }

@@ -10,12 +10,14 @@
  *   4. a base name that still reads like an unresolved compound ("… or …") or a known brand;
  *   5. a cocktail line whose `base`/`name` or any `alternatives` doesn't resolve (via buildCatalog);
  *   6. a unit/glass/method/difficulty outside its enum;
- *   7. a `parentId`/`substitutes` id that points at no base;
+ *   7. a `parentId`/`substitutes`/`madeFrom` id that points at no base, or a `madeFrom` that chains,
+ *      points at itself or sits on a staple;
  *   8. build-twice non-determinism (the version hash must be stable);
  *   9. a cocktail with no required line at all (makeable from an empty bar);
  *  10. a decorative line measured by volume (you do not garnish with 360 ml);
  *  11. a missing or invalid `baseSpirit`;
- *  12. a decorative line carrying a whole-unit quantity (warns);
+ *  12. a decorative line carrying a whole-unit quantity (warns), or a garnish line repeating a base
+ *      the recipe already has;
  *  13. a variation swap that doesn't describe this recipe (from/to sanity);
  *  14. a base no recipe can reach — orphaned by an edit (warns);
  *  15. a variation without a stable, clean, cocktail-unique `key`;
@@ -108,6 +110,28 @@ for (const ing of ingredients) {
     if (!ids.has(s)) fail(`ingredient "${ing.id}" substitute "${s}" points at no base`);
   }
 }
+// madeFrom: the base it names is the tile that stands in for this one, so it must exist and be a
+// stock item itself — one level, which is what lets `addMadeFrom` close in a single pass and keeps
+// "which tile covers this?" answerable at a glance. A staple is pre-ticked as a tile, and a
+// made-from base has no tile, so the flag belongs on its stock item instead.
+{
+  const madeFromById = new Map(ingredients.map((i) => [i.id, i.madeFrom]));
+  for (const ing of ingredients) {
+    if (!ing.madeFrom) continue;
+    if (ing.madeFrom === ing.id) fail(`ingredient "${ing.id}" is made from itself`);
+    else if (!ids.has(ing.madeFrom)) {
+      fail(`ingredient "${ing.id}" madeFrom "${ing.madeFrom}" points at no base`);
+    } else if (madeFromById.get(ing.madeFrom)) {
+      fail(
+        `ingredient "${ing.id}" is made from "${ing.madeFrom}", which is itself made from ` +
+          `"${madeFromById.get(ing.madeFrom)}" — point it at the stock item directly`,
+      );
+    }
+    if (ing.isStaple) {
+      fail(`ingredient "${ing.id}" is a staple but has no tile (madeFrom) — mark "${ing.madeFrom}" instead`);
+    }
+  }
+}
 
 // ── 6: cocktail-level enum validity ──────────────────────────────────────────
 for (const c of cocktails) {
@@ -153,6 +177,15 @@ for (const c of cocktails) {
         `cocktail "${c.name}" line "${line.name}" is role="${line.role}" but measured in ` +
           `${line.amount} ${line.unit} — a volume that size is an ingredient, not a decoration`,
       );
+    }
+
+    // 12b: a garnish line names what you need to garnish with; it never repeats a base the recipe
+    // already uses (that base is required anyway, and the line would only list it twice).
+    if (line.role === 'garnish') {
+      const same = lines.filter((l) => l.name?.trim().toLowerCase() === line.name?.trim().toLowerCase());
+      if (same.length > 1) {
+        fail(`cocktail "${c.name}" has "${line.name}" as a garnish line and as another line`);
+      }
     }
 
     // 12: whole units in quantity are suspicious rather than certainly wrong — surface, don't block.
@@ -239,6 +272,10 @@ for (const c of cocktails) {
   for (const ing of ingredients) {
     if (ing.parentId) reachable.add(ing.parentId);
     for (const s of ing.substitutes ?? []) reachable.add(s);
+  }
+  // A stock item is reachable through anything made from it: ticking it is how those lines are met.
+  for (const ing of ingredients) {
+    if (ing.madeFrom && reachable.has(ing.id)) reachable.add(ing.madeFrom);
   }
   const orphans = ingredients.filter((i) => i.id && !reachable.has(i.id)).map((i) => i.id);
   if (orphans.length) {

@@ -51,9 +51,6 @@
     "absinthe": {
       "name": "Absint"
     },
-    "pernod": {
-      "name": "Pernod"
-    },
     "triple-sec": {
       "name": "Triple sec"
     },
@@ -201,9 +198,6 @@
     "passion-fruit-puree": {
       "name": "Passievruchtpuree"
     },
-    "passion-fruit-juice": {
-      "name": "Passievruchtsap"
-    },
     "apple-juice": {
       "name": "Appelsap"
     },
@@ -282,9 +276,6 @@
     "vanilla-extract": {
       "name": "Vanille-extract"
     },
-    "black-pepper": {
-      "name": "Zwarte peper"
-    },
     "cardamom": {
       "name": "Kardemom"
     },
@@ -323,6 +314,24 @@
     },
     "cloves": {
       "name": "Kruidnagel"
+    },
+    "lime": {
+      "name": "Limoen"
+    },
+    "grapefruit": {
+      "name": "Grapefruit"
+    },
+    "passion-fruit": {
+      "name": "Passievrucht"
+    },
+    "berries": {
+      "name": "Verse bessen"
+    },
+    "celery": {
+      "name": "Bleekselderij"
+    },
+    "olive": {
+      "name": "Olijf"
     },
     "sherry": {
       "name": "Sherry"

@@ -54,3 +54,28 @@ describe('expandCabinet', () => {
     expect(JSON.stringify({ cabinet, catalog })).toBe(snapshot);
   });
 });
+
+describe('expandCabinet — made from', () => {
+  const pantry: Ingredient[] = [
+    ing('coffee'),
+    ing('espresso', { madeFrom: 'coffee' }),
+    ing('tea'),
+    ing('dark-rum', { substitutes: ['white-rum'] }),
+    ing('white-rum'),
+    ing('rum-syrup', { madeFrom: 'white-rum' }),
+  ];
+
+  it('adds what a stock item makes even with substitutes off — it is not a swap', () => {
+    expect(expandCabinet(['coffee'], pantry).sort()).toEqual(['coffee', 'espresso']);
+  });
+
+  it('is one-way: the made-from ingredient does not bring its stock item', () => {
+    // Only reachable through a stale cabinet — the fold rewrites it, matching must not pretend.
+    expect(expandCabinet(['espresso'], pantry)).toEqual(['espresso']);
+  });
+
+  it('follows a substitute into what that substitute makes', () => {
+    const out = expandCabinet(['dark-rum'], pantry, { substitutes: true });
+    expect(out).toEqual(expect.arrayContaining(['white-rum', 'rum-syrup']));
+  });
+});

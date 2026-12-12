@@ -4,6 +4,8 @@ import {
   CATEGORY_LABELS_PLURAL,
   CATEGORY_ORDER,
   expandCabinet,
+  isStockItem,
+  madeFromIndex,
   type Ingredient,
   type IngredientCategory,
   type MakeableResult,
@@ -53,6 +55,9 @@ interface Group {
                 >
                   <span class="glyph"><app-ingredient-glyph [ingId]="it.id" [cat]="it.category" /></span>
                   {{ it.name }}
+                  @if (covers().get(it.id); as also) {
+                    <span class="covers">+ {{ also }}</span>
+                  }
                 </button>
               }
             </div>
@@ -150,6 +155,11 @@ interface Group {
       flex: none;
       display: block;
     }
+    /* What the chip also covers (Koffie + espresso): there, but quieter than the name itself. */
+    .covers {
+      font-weight: 500;
+      opacity: 0.75;
+    }
     @media (max-width: 760px) {
       .groups {
         grid-template-columns: 1fr;
@@ -168,8 +178,18 @@ export class Cabinet {
   private readonly ingredients = signal<Ingredient[]>([]);
   readonly makeableCount = signal(0);
 
+  /** Per stock item, the names of what ticking it also covers ("Espresso" under Koffie). */
+  readonly covers = computed(() => {
+    const labels = new Map<string, string>();
+    for (const [id, made] of madeFromIndex(this.ingredients())) {
+      labels.set(id, made.map((i) => i.name).join(', '));
+    }
+    return labels;
+  });
+
   readonly groups = computed<Group[]>(() => {
-    const list = this.ingredients();
+    // One chip per stock item: an ingredient made from another is ticked through that one.
+    const list = this.ingredients().filter(isStockItem);
     const labels = CATEGORY_LABELS_PLURAL[this.lang.locale()];
     const byCat = new Map<IngredientCategory, Ingredient[]>();
     for (const ing of list) {

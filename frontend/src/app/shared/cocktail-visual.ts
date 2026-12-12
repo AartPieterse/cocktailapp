@@ -75,6 +75,14 @@ const FIZZY = [
 const CLEAR_LIQUEURS = ['maraschino', 'triple-sec', 'cointreau', 'kirsch'];
 
 /**
+ * The ids that are IN the glass. Garnish lines are left out: the garnish art is read from the garnish
+ * text (`garnishesFor`), and a lemon twist must not tint, fizz, cloud or fill anything.
+ */
+function drinkIds(c: Cocktail): Set<string> {
+  return new Set(c.ingredients.filter((i) => i.role !== 'garnish').map((i) => i.ingredientId));
+}
+
+/**
  * Derive the drink's liquid colour from its ingredients, ordered by how strongly
  * each signals. An authored `color` on the catalog entry always wins — the
  * alcohol-free range carries one for every drink and it is a deliberate choice,
@@ -83,7 +91,7 @@ const CLEAR_LIQUEURS = ['maraschino', 'triple-sec', 'cointreau', 'kirsch'];
 export function liquidFor(c: Cocktail): string {
   if (c.color) return c.color;
 
-  const ids = new Set(c.ingredients.map((i) => i.ingredientId));
+  const ids = drinkIds(c);
   const has = (id: string): boolean => ids.has(id);
   const hasAny = (arr: string[]): boolean => arr.some(has);
   const creamy = hasAny(['cream', 'coconut-cream', 'egg-yolk']);
@@ -124,7 +132,7 @@ export function liquidFor(c: Cocktail): string {
   return '#D9A441';
 }
 function isAbsinthe(id: string): boolean {
-  return id === 'absinthe' || id === 'pernod';
+  return id === 'absinthe';
 }
 
 /**
@@ -201,14 +209,14 @@ function iceFor(c: Cocktail, glass: GlassName): IceStyle {
 }
 
 function fizzFor(c: Cocktail): FizzLevel {
-  const ids = new Set(c.ingredients.map((i) => i.ingredientId));
+  const ids = drinkIds(c);
   if (ids.has('sparkling-wine') || ids.has('champagne')) return 'gentle';
   if (FIZZY.some((f) => ids.has(f))) return 'lively';
   return c.ingredients.some((i) => i.unit === 'topup') ? 'gentle' : 'none';
 }
 
 function foamFor(c: Cocktail, glass: GlassName): FoamKind {
-  const ids = new Set(c.ingredients.map((i) => i.ingredientId));
+  const ids = drinkIds(c);
   if (isHot(c) && ids.has('cream')) return 'cream-float';
   if (ids.has('egg-white')) return 'egg-white';
   if (ids.has('espresso') && !UP_GLASSES.includes(glass)) return 'none';
@@ -218,7 +226,7 @@ function foamFor(c: Cocktail, glass: GlassName): FoamKind {
 }
 
 function clarityFor(c: Cocktail): Clarity {
-  const ids = new Set(c.ingredients.map((i) => i.ingredientId));
+  const ids = drinkIds(c);
   if (['cream', 'coconut-cream', 'tomato-juice', 'egg-yolk', 'coffee-liqueur'].some((i) => ids.has(i)))
     return 'opaque';
   if (c.method === 'blended') return 'cloudy';
@@ -327,7 +335,7 @@ function garnishesFor(c: Cocktail): GarnishSpec[] {
 
   // Nothing usable in the prose: fall back to what the drink is conventionally
   // served with, so no glass ever goes out completely bare.
-  const ids = new Set(c.ingredients.map((i) => i.ingredientId));
+  const ids = drinkIds(c);
   if (ids.has('dry-vermouth') && ids.has('gin')) return [{ type: 'olive', placement: 'in-glass', color: '#8FA23C' }];
   if (ids.has('lime-juice')) return [{ type: 'lime-wheel', placement: 'rim', color: '#8FB63C' }];
   if (ids.has('lemon-juice')) return [{ type: 'lemon-twist', placement: 'rim', color: '#E9C84A' }];
@@ -344,7 +352,7 @@ function garnishesFor(c: Cocktail): GarnishSpec[] {
 function inclusionFor(c: Cocktail): Inclusion {
   if (c.method !== 'muddled') return 'none';
   if (/double[- ]?strain/i.test((c.instructions || []).join(' '))) return 'none';
-  const ids = new Set(c.ingredients.map((i) => i.ingredientId));
+  const ids = drinkIds(c);
   if (ids.has('mint')) return 'mint-leaves';
   if (ids.has('lime') || ids.has('lime-juice')) return 'lime-chunks';
   if (ids.has('raspberry') || ids.has('strawberry') || ids.has('blackberry')) return 'berries';

@@ -9,6 +9,7 @@ import { UpdatePrompt } from '../update-prompt/update-prompt';
 import { Toast } from '../toast/toast';
 import { CabinetNotice } from '../cabinet-notice.service';
 import { StapleTopUp } from '../staple-top-up.service';
+import { StockFold } from '../stock-fold.service';
 
 @Component({
   selector: 'app-layout',
@@ -77,4 +78,6 @@ export class Layout {
   private readonly cabinetNotice = inject(CabinetNotice);
   // Carries staples added to the catalog since into a bar that was built before them.
   private readonly stapleTopUp = inject(StapleTopUp);
+  // Rewrites ids that have no tile (espresso) to the stock item that covers them (coffee).
+  private readonly stockFold = inject(StockFold);
 }
