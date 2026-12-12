@@ -62,7 +62,7 @@ const CLASSIC_IDS = ['daiquiri', 'old-fashioned', 'french-75', 'virgin-mojito'];
       <section class="classics">
         <div class="section-head">
           <h2>{{ lang.t().home.classicsTitle }}</h2>
-          <a class="all" routerLink="/cocktails">
+          <a class="all hit" routerLink="/cocktails">
             {{ lang.t().nav.cocktails }} <mat-icon>arrow_forward</mat-icon>
           </a>
         </div>

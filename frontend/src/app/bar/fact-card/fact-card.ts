@@ -90,15 +90,20 @@ import { IngredientService } from '../../services/ingredient.service';
       margin: 12px 0 0;
       text-wrap: pretty;
     }
+    /* Both controls are full 44px lines, so wrapped rows touch but never overlap; the negative
+       margins keep the small text where it sat in the card. */
     .foot {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 6px 14px;
-      margin-top: 12px;
+      gap: 0 14px;
+      margin: -2px 0 -14px;
     }
     .more {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
       background: none;
       border: none;
       padding: 0;
@@ -107,6 +112,9 @@ import { IngredientService } from '../../services/ingredient.service';
       color: var(--accent);
     }
     .subject {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
       font: 600 0.75rem var(--font-body);
       color: var(--accent);
     }

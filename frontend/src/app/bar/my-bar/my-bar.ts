@@ -40,13 +40,13 @@ const FIRST_SHOWN = 8;
       <header class="head">
         <div class="title-row">
           <h1>{{ lang.t().bar.title }}</h1>
-          <a class="edit-btn" routerLink="/bar/ingredienten">
+          <a class="edit-btn hit" routerLink="/bar/ingredienten">
             <mat-icon aria-hidden="true">edit</mat-icon>
             {{ lang.t().bar.editIngredients }}
           </a>
           <!-- The guest menu is a list of what the bar makes, so it only appears once there is one. -->
           @if (makeable().length) {
-            <a class="edit-btn" routerLink="/bar/gastenmenu">
+            <a class="edit-btn hit" routerLink="/bar/gastenmenu">
               <mat-icon aria-hidden="true">qr_code_2</mat-icon>
               {{ lang.t().guestMenu.open }}
             </a>
@@ -69,7 +69,7 @@ const FIRST_SHOWN = 8;
           <div class="chips" role="group" [attr.aria-label]="lang.t().bar.filterLabel">
             <button
               type="button"
-              class="chip"
+              class="chip hit"
               [class.on]="family() === null"
               [attr.aria-pressed]="family() === null"
               (click)="setFamily(null)"
@@ -79,7 +79,7 @@ const FIRST_SHOWN = 8;
             @for (c of familyChips(); track c.id) {
               <button
                 type="button"
-                class="chip"
+                class="chip hit"
                 [class.on]="family() === c.id"
                 [attr.aria-pressed]="family() === c.id"
                 (click)="setFamily(c.id)"
@@ -91,7 +91,7 @@ const FIRST_SHOWN = 8;
               <span class="sep" aria-hidden="true"></span>
               <button
                 type="button"
-                class="chip af"
+                class="chip hit af"
                 [class.on]="alcoholFreeOnly()"
                 [attr.aria-pressed]="alcoholFreeOnly()"
                 (click)="toggleAlcoholFree()"
@@ -219,11 +219,13 @@ const FIRST_SHOWN = 8;
     }
 
     /* ---- the list ---- */
+    /* The chips are drawn 30px and tapped at 44px (.hit): 14px between wrapped lines keeps those
+       areas apart. */
     .chips {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 14px 8px;
       margin-top: 22px;
     }
     .chip {
@@ -398,16 +400,24 @@ const FIRST_SHOWN = 8;
       .grid {
         gap: var(--sp-3);
       }
-      /* One swipeable line of chips instead of three wrapped rows above the grid. */
+      /* One swipeable line of chips instead of three wrapped rows above the grid, fading out at the
+         right edge like the chips on /cocktails, so it reads as more to swipe. The 8px of padding
+         above and below hold the chips' 44px tap areas, which the scroll box would otherwise clip;
+         the negative margins give that space back to the layout. */
       .chips {
         flex-wrap: nowrap;
         overflow-x: auto;
-        margin-inline: calc(-1 * var(--sp-4));
-        padding: 2px var(--sp-4);
+        overscroll-behavior-x: contain;
+        margin: 16px calc(-1 * var(--sp-4)) -6px;
+        padding: 8px var(--sp-4);
         scrollbar-width: none;
+        mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
       }
       .chips::-webkit-scrollbar {
         display: none;
+      }
+      .chip {
+        flex: none;
       }
       .nudge {
         flex-direction: column;

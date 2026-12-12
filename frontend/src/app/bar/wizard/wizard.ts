@@ -14,7 +14,7 @@ import { CabinetService } from '../../core/cabinet.service';
 import { LanguageService } from '../../core/language.service';
 import { CocktailService } from '../../services/cocktail.service';
 import { IngredientService } from '../../services/ingredient.service';
-import { IngredientGlyph } from '../../shared/ingredient-glyph/ingredient-glyph';
+import { IngredientChip } from '../../shared/ingredient-chip/ingredient-chip';
 import { buildWizardSteps, searchChips, visibleChips, type WizardStep } from './wizard-steps';
 
 /** Chips shown per step before "toon alles" — enough to cover the drinks people actually make. */
@@ -22,14 +22,14 @@ const CHIP_LIMIT = 8;
 
 @Component({
   selector: 'app-wizard',
-  imports: [IngredientGlyph],
+  imports: [IngredientChip],
   template: `
     <div class="stage">
       <div class="card">
         <div class="card-top">
           <div class="top-row">
             <span class="step-of">{{ lang.t().wizard.step(current() + 1, steps().length) }}</span>
-            <button class="skip" type="button" (click)="quit()">{{ lang.t().wizard.skip }}</button>
+            <button class="skip hit" type="button" (click)="quit()">{{ lang.t().wizard.skip }}</button>
           </div>
           <div
             class="track"
@@ -60,17 +60,12 @@ const CHIP_LIMIT = 8;
           <div class="chips">
             @for (chip of chips(); track chip.ingredient.id) {
               <button
-                type="button"
-                class="chip"
-                [class.on]="selection().has(chip.ingredient.id)"
+                appIngredientChip
+                [ingId]="chip.ingredient.id"
+                [cat]="chip.ingredient.category"
+                [on]="selection().has(chip.ingredient.id)"
                 (click)="toggle(chip.ingredient.id)"
-                [attr.aria-pressed]="selection().has(chip.ingredient.id)"
               >
-                <span class="glyph"
-                  ><app-ingredient-glyph
-                    [ingId]="chip.ingredient.id"
-                    [cat]="chip.ingredient.category"
-                /></span>
                 {{ chip.ingredient.name }}
               </button>
             } @empty {
@@ -156,6 +151,7 @@ const CHIP_LIMIT = 8;
     /* An escape hatch, not the main event: the step's question has to stay the loudest thing here. */
     .search {
       width: 100%;
+      min-height: 44px;
       margin-top: 14px;
       padding: 8px 12px;
       border-radius: 10px;
@@ -187,47 +183,20 @@ const CHIP_LIMIT = 8;
       margin: 8px 0 0;
       font-size: 0.938rem;
     }
+    /* The chips themselves are the shared IngredientChip; at least 6px between lines keeps their
+       44px tap areas apart. */
     .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       margin-top: 24px;
     }
-    .chip {
+    /* A full 44px line, starting just clear of the chips' own tap areas. */
+    .more {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 16px 6px 7px;
-      border-radius: var(--radius-pill);
-      border: 1.6px solid var(--hairline);
-      background: var(--surface);
-      color: var(--muted);
-      font: 600 0.844rem var(--font-body);
-      line-height: 1;
-      cursor: pointer;
-      transition:
-        transform 0.15s ease,
-        box-shadow 0.15s ease,
-        border-color 0.15s ease,
-        color 0.15s ease;
-    }
-    .chip:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 16px -12px rgba(36, 30, 23, 0.5);
-    }
-    .chip.on {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .glyph {
-      width: 23px;
-      height: 23px;
-      flex: none;
-      display: block;
-    }
-    .more {
-      margin-top: 16px;
+      min-height: 44px;
+      margin-top: 4px;
       background: none;
       border: none;
       padding: 0;
