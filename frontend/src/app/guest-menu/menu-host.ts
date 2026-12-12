@@ -6,6 +6,7 @@ import { DRINK_FAMILY_LABELS, type DrinkFamily } from '@cocktailapp/shared';
 import { encode } from 'uqr';
 import { LanguageService } from '../core/language.service';
 import { MakeableStore } from '../core/makeable.store';
+import { KeepDockClear } from '../core/notice-dock/dock-clearance';
 import { BackLink } from '../shared/back-link/back-link';
 import { GlassArt } from '../shared/glass-art/glass-art';
 import { glassSpecFor } from '../shared/cocktail-visual';
@@ -60,7 +61,7 @@ export function qrPath(text: string): { size: number; d: string } {
  */
 @Component({
   selector: 'app-menu-host',
-  imports: [RouterLink, MatIconModule, BackLink, GlassArt],
+  imports: [RouterLink, MatIconModule, BackLink, GlassArt, KeepDockClear],
   template: `
     <div class="page">
       <a appBackLink routerLink="/bar">{{ g().backToBar }}</a>
@@ -160,12 +161,6 @@ export function qrPath(text: string): { size: number; d: string } {
           </section>
 
           <section class="pick" [attr.aria-label]="g().pickLabel">
-            <div class="pick-head">
-              <span class="tally">{{ g().onMenu(tickedKeys().length, items().length) }}</span>
-              <button type="button" class="link-btn hit" (click)="toggleAll()">
-                {{ allTicked() ? g().untickAll : g().tickAll }}
-              </button>
-            </div>
             @for (s of sections(); track s.family) {
               <fieldset class="family">
                 <legend class="fam">{{ familyLabel(s.family) }}</legend>
@@ -191,6 +186,20 @@ export function qrPath(text: string): { size: number; d: string } {
                 </div>
               </fieldset>
             }
+
+            <!-- The count and the bulk toggle, pinned to the bottom of the screen while the list
+                 scrolls past (the same place as the wizard's "Volgende"), settling under the last
+                 drink at the end. After the list in the page, so it can stay in view over all of
+                 it. A polite status, so a screen reader hears the new count after a tick; Angular
+                 only rewrites the text when the count itself changes, so nothing else sets it off. -->
+            <div class="pick-bar" appKeepDockClear>
+              <span class="tally" role="status" aria-live="polite">{{
+                g().onMenu(tickedKeys().length, items().length)
+              }}</span>
+              <button type="button" class="link-btn hit" (click)="toggleAll()">
+                {{ allTicked() ? g().untickAll : g().tickAll }}
+              </button>
+            </div>
           </section>
         </div>
       }
@@ -352,12 +361,31 @@ export function qrPath(text: string): { size: number; d: string } {
       color: var(--accent);
     }
 
-    .pick-head {
+    /* Sticky, not fixed: it only pins while the list is on screen (the QR code above it has the
+       bottom to itself), and at the end it settles under the last drink instead of covering it.
+       The tab bar's frosted background, so on a phone the two read as one toolbar.
+       appKeepDockClear lifts a toast or the update prompt above it. */
+    .pick-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 4px 12px;
       flex-wrap: wrap;
+      margin-top: 18px;
+      padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: saturate(1.2) blur(10px);
+      border-top: 1px solid var(--hairline);
+    }
+    /* On a phone it parks on top of the tab bar, which already covers the safe area. */
+    @media (max-width: 780px) {
+      .pick-bar {
+        bottom: calc(var(--tab-bar-h) + env(safe-area-inset-bottom));
+        padding-bottom: 12px;
+      }
     }
     .tally {
       font-family: var(--font-display);
@@ -378,6 +406,10 @@ export function qrPath(text: string): { size: number; d: string } {
       margin: 22px 0 0;
       padding: 0;
       min-width: 0;
+    }
+    /* The first family starts the column, level with the top of the QR panel beside it. */
+    .family:first-child {
+      margin-top: 0;
     }
     .fam {
       padding: 0;
