@@ -216,8 +216,11 @@ describe('applyCatalogTranslations', () => {
     expect(v.swaps).toEqual([{ fromId: 'cachaca', toId: 'vodka' }]);
   });
 
-  describe('line calls', () => {
-    /** Two drinks sharing one wording, a drink with two lines on one base, and a call with no entry. */
+  describe('line calls and notes', () => {
+    /**
+     * Two drinks sharing one wording, a drink with two lines on one base, a line with both a call
+     * and a note, and a call and a note with no entry.
+     */
     function callCatalog(): Catalog {
       const content = buildCatalog(
         [
@@ -232,7 +235,7 @@ describe('applyCatalogTranslations', () => {
             name: 'Daiquiri',
             ingredients: [
               { name: 'White Rum', call: 'White Cuban Rum', amount: 60, unit: 'ml' },
-              { name: 'Fresh Lime Juice', amount: 20, unit: 'ml' },
+              { name: 'Fresh Lime Juice', amount: 20, unit: 'ml', note: 'Persian lime' },
               { name: 'Simple Syrup', call: 'Sugar Syrup', amount: 15, unit: 'ml' },
             ],
           },
@@ -241,9 +244,9 @@ describe('applyCatalogTranslations', () => {
             name: 'Zombie',
             ingredients: [
               { name: 'Dark Rum', call: 'Jamaican Dark Rum', amount: 45, unit: 'ml' },
-              { name: 'Dark Rum', call: 'Demerara Rum', amount: 30, unit: 'ml' },
+              { name: 'Dark Rum', call: 'Demerara Rum', amount: 30, unit: 'ml', note: 'Chilled' },
               { name: 'Simple Syrup', call: 'Sugar Syrup', amount: 10, unit: 'ml' },
-              { name: 'White Rum', call: 'constructor', amount: 5, unit: 'ml' },
+              { name: 'White Rum', call: 'constructor', amount: 5, unit: 'ml', note: 'toString' },
             ],
           },
         ],
@@ -260,6 +263,7 @@ describe('applyCatalogTranslations', () => {
         'Jamaican Dark Rum': 'Donkere Jamaicaanse rum',
         'Demerara Rum': 'Demerara-rum',
       },
+      lineNotes: { 'Persian lime': 'Perzische limoen', Chilled: 'gekoeld' },
     };
     const lines = (cat: Catalog, id: string) => cat.cocktails.find((c) => c.id === id)!.ingredients;
 
@@ -279,10 +283,20 @@ describe('applyCatalogTranslations', () => {
       expect(demerara).toMatchObject({ ingredientId: 'dark-rum', call: 'Demerara-rum' });
     });
 
-    it('keeps the canonical call where the overlay has no entry, never a prototype key', () => {
+    it('overlays each line note by its canonical text, with or without a call beside it', () => {
       const out = applyCatalogTranslations(callCatalog(), overlay);
-      expect(lines(out, 'zombie')[3].call).toBe('constructor');
-      expect(lines(out, 'zombie')[3].name).toBe('Witte rum');
+      expect(lines(out, 'daiquiri')[1]).toMatchObject({ name: 'Fresh Lime Juice', note: 'Perzische limoen' });
+      expect(lines(out, 'zombie')[1]).toMatchObject({ call: 'Demerara-rum', note: 'gekoeld' });
+      expect(lines(out, 'daiquiri')[0].note).toBeUndefined();
+    });
+
+    it('keeps the canonical call and note where the overlay has no entry, never a prototype key', () => {
+      const out = applyCatalogTranslations(callCatalog(), overlay);
+      expect(lines(out, 'zombie')[3]).toMatchObject({
+        name: 'Witte rum',
+        call: 'constructor',
+        note: 'toString',
+      });
     });
 
     it('moves only display text: ids and matching stay canonical', () => {
@@ -296,14 +310,23 @@ describe('applyCatalogTranslations', () => {
       );
       // The input catalog is not mutated: English stays exactly as it was.
       expect(lines(cat, 'daiquiri')[0].call).toBe('White Cuban Rum');
+      expect(lines(cat, 'daiquiri')[1].note).toBe('Persian lime');
     });
 
-    it('leaves every call English when the overlay is stale or carries no calls', () => {
+    it('leaves every call and note English when the overlay is stale', () => {
       const stale = applyCatalogTranslations(callCatalog(), { ...overlay, version: 'nope' });
       expect(lines(stale, 'daiquiri')[2].call).toBe('Sugar Syrup');
+      expect(lines(stale, 'daiquiri')[1].note).toBe('Persian lime');
+    });
+
+    it('treats calls and notes as independent, optional parts of the overlay', () => {
       const { calls: _calls, ...withoutCalls } = overlay;
-      const bare = applyCatalogTranslations(callCatalog(), withoutCalls);
-      expect(lines(bare, 'daiquiri')[2]).toMatchObject({ name: 'Suikersiroop', call: 'Sugar Syrup' });
+      const noCalls = applyCatalogTranslations(callCatalog(), withoutCalls);
+      expect(lines(noCalls, 'daiquiri')[2]).toMatchObject({ name: 'Suikersiroop', call: 'Sugar Syrup' });
+      expect(lines(noCalls, 'daiquiri')[1].note).toBe('Perzische limoen');
+      const { lineNotes: _notes, ...withoutNotes } = overlay;
+      const noNotes = applyCatalogTranslations(callCatalog(), withoutNotes);
+      expect(lines(noNotes, 'zombie')[1]).toMatchObject({ call: 'Demerara-rum', note: 'Chilled' });
     });
   });
 

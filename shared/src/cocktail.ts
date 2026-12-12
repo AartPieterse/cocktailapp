@@ -29,7 +29,10 @@ export interface CocktailIngredient {
   /** Upper bound for an authored range ("6–8 ml"); `amount` holds the lower bound. */
   amountMax?: number;
   unit: MeasureUnit;
-  /** Optional note, e.g. "vers geperst" or "goed gekoeld". */
+  /**
+   * Optional note shown after the line, in the canonical English ("Chilled", "thinly sliced"). In
+   * Dutch it comes from the overlay's `lineNotes`, keyed by this canonical string.
+   */
   note?: string;
   /** If true, the line is optional / to taste and doesn't count against "makeable". */
   optional?: boolean;

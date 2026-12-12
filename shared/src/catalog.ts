@@ -167,12 +167,19 @@ export interface CatalogTranslations {
    * has no entry keeps its canonical wording.
    */
   calls?: Record<string, string>;
+  /**
+   * A recipe line's `note` ("Chilled", "thinly sliced"), keyed by the canonical (English) `note`
+   * verbatim, for the same reasons as {@link calls}. Not to be confused with a cocktail's `notes`
+   * (its "Tips" text), which lives under `cocktails`.
+   */
+  lineNotes?: Record<string, string>;
 }
 
 /**
  * Apply an id-keyed translation overlay on top of the canonical (English) catalog, returning a new,
- * translated catalog. Names/description/instructions/notes/garnish, and each line's `call`
- * wording, are overlaid where a translation exists; anything untranslated falls back to canonical.
+ * translated catalog. Names/description/instructions/notes/garnish, and each line's `call` and
+ * `note` wording, are overlaid where a translation exists; anything untranslated falls back to
+ * canonical.
  * The ids, matching, and `version` are unchanged (only display strings move), so translating the
  * WHOLE catalog once (then sorting/matching on it) keeps sort order and `missing[]` names in the
  * display language without touching `computeMakeable`.
@@ -192,21 +199,26 @@ export function applyCatalogTranslations(
   // The base display name per id, so a cocktail line's denormalized `name` (and thus `missing[]`)
   // reads in the display language too.
   const nameById = new Map(ingredients.map((i) => [i.id, i.name]));
-  // The recipe-specific `call` wording, keyed by its canonical text. A Map, not an index into the
-  // plain object, so a call that happens to read like an Object.prototype key can never match one.
+  // The recipe-specific `call` and `note` wording, keyed by their canonical text. Maps, not an index
+  // into the plain object, so a text that happens to read like an Object.prototype key can never
+  // match one.
   const callByCanonical = new Map(Object.entries(translations.calls ?? {}));
+  const noteByCanonical = new Map(Object.entries(translations.lineNotes ?? {}));
   const cocktails = catalog.cocktails.map((ck) => {
     const t = translations.cocktails[ck.id];
     const lines = ck.ingredients.map((line) => {
       const translated = nameById.get(line.ingredientId);
       const call = line.call ? callByCanonical.get(line.call) : undefined;
+      const note = line.note ? noteByCanonical.get(line.note) : undefined;
       const renamed = translated && translated !== line.name;
       const recalled = call && call !== line.call;
-      if (!renamed && !recalled) return line;
+      const renoted = note && note !== line.note;
+      if (!renamed && !recalled && !renoted) return line;
       return {
         ...line,
         ...(renamed ? { name: translated } : {}),
         ...(recalled ? { call } : {}),
+        ...(renoted ? { note } : {}),
       };
     });
     // Overlay each variation's name/description by key; anything untranslated stays canonical.
