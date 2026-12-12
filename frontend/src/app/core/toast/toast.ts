@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { ToastService } from '../toast.service';
 
 /**
@@ -9,7 +8,6 @@ import { ToastService } from '../toast.service';
  */
 @Component({
   selector: 'app-toast',
-  imports: [MatIconModule],
   template: `
     @if (toast.current(); as t) {
       <div class="wrap">
@@ -57,22 +55,6 @@ import { ToastService } from '../toast.service';
       pointer-events: auto;
       text-align: left;
       font-family: var(--font-body);
-    }
-    .badge {
-      display: grid;
-      place-items: center;
-      width: 40px;
-      height: 40px;
-      flex: none;
-      border-radius: 50%;
-      background: var(--ok);
-      color: #fff;
-      animation: pop 0.4s ease both;
-    }
-    .badge mat-icon {
-      font-size: 22px;
-      width: 22px;
-      height: 22px;
     }
     .body {
       min-width: 0;
