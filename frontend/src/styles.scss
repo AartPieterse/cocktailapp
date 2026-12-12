@@ -218,9 +218,15 @@ html {
   box-sizing: border-box;
 }
 
-html,
-body {
+html {
   height: 100%;
+}
+
+// At least one screen tall, never exactly one: the navbar sticks within its containing block,
+// which is the body (app-layout and app-navbar are inline hosts). A body capped at 100% let the
+// bar scroll away after one screen of content.
+body {
+  min-height: 100%;
 }
 
 html {
