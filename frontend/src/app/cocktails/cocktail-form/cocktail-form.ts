@@ -18,6 +18,7 @@ import {
   DIFFICULTIES,
   DIFFICULTY_LABELS,
   type Difficulty,
+  formatAmountRange,
   GLASSWARE,
   GLASSWARE_LABELS,
   type Glassware,
@@ -143,7 +144,7 @@ type IngredientChoice = string | Ingredient;
           <ul class="added">
             @for (line of addedIngredients(); track $index) {
               <li>
-                <span class="amt">{{ line.amount }} {{ measureLabels()[line.unit] }}</span>
+                <span class="amt">{{ amountText(line) }} {{ measureLabels()[line.unit] }}</span>
                 <span class="nm">
                   {{ line.name }}
                   @if (line.optional) { <em>{{ lang.t().common.optional }}</em> }
@@ -285,6 +286,10 @@ export class CocktailForm {
 
   readonly units = MEASURE_UNITS;
   readonly measureLabels = computed(() => MEASURE_LABELS[this.lang.locale()]);
+  /** A line's amount as the recipe page writes it: "0,5" in Dutch, "0.5" in English. */
+  amountText(line: CreateCocktailIngredient): string {
+    return line.amount === undefined ? '' : formatAmountRange(line.amount, line.amountMax, this.lang.locale());
+  }
   readonly glassware = GLASSWARE;
   readonly glassLabels = computed(() => GLASSWARE_LABELS[this.lang.locale()]);
   readonly methods = METHODS;
