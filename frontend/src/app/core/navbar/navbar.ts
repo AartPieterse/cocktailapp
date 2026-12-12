@@ -52,12 +52,13 @@ import { environment } from '../../../environments/environment';
           <button class="surprise" type="button" (click)="surprise()">
             <mat-icon>casino</mat-icon> {{ lang.t().nav.surpriseMe }}
           </button>
+          <!-- The accessible name starts with the code the button shows, so "click EN" works. -->
           <button
             class="icon-btn lang-btn"
             type="button"
             (click)="lang.toggle()"
             [matTooltip]="otherLanguageName()"
-            [attr.aria-label]="lang.t().nav.toggleLanguage"
+            [attr.aria-label]="lang.t().nav.toggleLanguage(shortLabel(), otherLanguageName())"
           >
             {{ shortLabel() }}
           </button>
@@ -106,6 +107,7 @@ import { environment } from '../../../environments/environment';
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      min-height: 44px;
     }
     .brand .glyph {
       display: inline-flex;
@@ -168,8 +170,8 @@ import { environment } from '../../../environments/environment';
     .icon-btn {
       display: grid;
       place-items: center;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border: none;
       border-radius: 999px;
       background: none;
@@ -199,8 +201,12 @@ import { environment } from '../../../environments/environment';
       .surprise {
         font-size: 0;
       }
+      /* Icon only on a phone: a 44px round button like its neighbours. */
       .surprise {
-        padding: 10px 12px;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
         gap: 0;
       }
       .surprise mat-icon {
@@ -212,7 +218,8 @@ import { environment } from '../../../environments/environment';
         display: none;
       }
     }
-    /* Small phones (320–380px): brand plus the action buttons only fit when everything tightens. */
+    /* Small phones (320–380px): brand plus the action buttons only fit when everything tightens.
+       The buttons keep their 44px and touch instead, so no two tap areas overlap. */
     @media (max-width: 380px) {
       .inner {
         gap: var(--sp-2);
@@ -224,14 +231,14 @@ import { environment } from '../../../environments/environment';
         font-size: 1.2rem;
       }
       .actions {
-        gap: 2px;
+        gap: 0;
       }
-      .icon-btn {
-        width: 34px;
-        height: 34px;
-      }
-      .surprise {
-        padding: 8px 9px;
+    }
+    /* 320px with the install button showing: four 44px buttons only clear the gutter with a
+       smaller wordmark. */
+    @media (max-width: 340px) {
+      .mark {
+        font-size: 1.05rem;
       }
     }
   `,

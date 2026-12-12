@@ -67,7 +67,11 @@ export interface UiStrings {
     lightMode: string;
     darkMode: string;
     toggleTheme: string;
-    toggleLanguage: string;
+    /**
+     * Accessible name of the language toggle, which shows only a code ("EN"). It starts with that
+     * code, so someone using speech input can say what they see (WCAG 2.5.3, label in name).
+     */
+    toggleLanguage: (code: string, language: string) => string;
     menu: string;
     brandHome: string;
     install: string;
@@ -220,6 +224,7 @@ export interface UiStrings {
   };
   /** Cocktail detail. */
   detail: {
+    /** The back link: it returns to wherever you came from, so it cannot name a page. */
     back: string;
     garnishPrefix: string;
     favorite: string;
@@ -231,6 +236,8 @@ export interface UiStrings {
     youStillMiss: (names: string) => string;
     addToBar: string;
     ingredients: string;
+    /** The servings stepper: the group's name, and its two buttons. */
+    servings: string;
     less: string;
     more: string;
     glasses: (n: number) => string;
@@ -391,7 +398,15 @@ export interface UiStrings {
     emptyTitle: string;
     emptyBody: string;
     showToBar: string;
+    /** The order card's back link, named after where it goes. */
     backToMenu: string;
+  };
+  /** The bar that offers a newly deployed version of the app. */
+  update: {
+    title: string;
+    body: string;
+    action: string;
+    busy: string;
   };
   /** Browser tab / screen titles. */
   titles: {
@@ -447,7 +462,7 @@ const nl: UiStrings = {
     lightMode: 'Lichte modus',
     darkMode: 'Donkere modus',
     toggleTheme: 'Wissel thema',
-    toggleLanguage: 'Wissel taal',
+    toggleLanguage: (code, language) => `${code}, wissel naar ${language}`,
     menu: 'Menu',
     brandHome: 'Barkaart home',
     install: 'Installeer Barkaart',
@@ -592,7 +607,7 @@ const nl: UiStrings = {
     deleted: 'Cocktail verwijderd',
   },
   detail: {
-    back: '‹ Terug',
+    back: 'Terug',
     garnishPrefix: 'Garnering',
     favorite: 'Favoriet',
     saveFavorite: 'Bewaar',
@@ -602,6 +617,7 @@ const nl: UiStrings = {
     youStillMiss: (names) => `Je mist nog ${names}`,
     addToBar: '+ Toevoegen aan mijn bar',
     ingredients: 'Ingrediënten',
+    servings: 'Aantal glazen',
     less: 'Minder',
     more: 'Meer',
     glasses: (n) => `${n} ${n === 1 ? 'glas' : 'glazen'}`,
@@ -743,7 +759,13 @@ const nl: UiStrings = {
     emptyTitle: 'Deze kaart is leeg.',
     emptyBody: 'Vraag de bar om een nieuwe code.',
     showToBar: 'Laat dit zien aan de bar',
-    backToMenu: 'Terug naar de kaart',
+    backToMenu: 'Menukaart',
+  },
+  update: {
+    title: 'Nieuwe versie beschikbaar',
+    body: 'Vernieuw om de laatste Barkaart te laden.',
+    action: 'Vernieuwen',
+    busy: 'Bezig…',
   },
   titles: {
     discover: 'Ontdek · Barkaart',
@@ -792,7 +814,7 @@ const en: UiStrings = {
     lightMode: 'Light mode',
     darkMode: 'Dark mode',
     toggleTheme: 'Toggle theme',
-    toggleLanguage: 'Switch language',
+    toggleLanguage: (code, language) => `${code}, switch to ${language}`,
     menu: 'Menu',
     brandHome: 'Barkaart home',
     install: 'Install Barkaart',
@@ -936,7 +958,7 @@ const en: UiStrings = {
     deleted: 'Cocktail deleted',
   },
   detail: {
-    back: '‹ Back',
+    back: 'Back',
     garnishPrefix: 'Garnish',
     favorite: 'Favorite',
     saveFavorite: 'Save',
@@ -946,6 +968,7 @@ const en: UiStrings = {
     youStillMiss: (names) => `You're still missing ${names}`,
     addToBar: '+ Add to my bar',
     ingredients: 'Ingredients',
+    servings: 'Servings',
     less: 'Less',
     more: 'More',
     glasses: (n) => `${n} ${n === 1 ? 'glass' : 'glasses'}`,
@@ -1087,7 +1110,13 @@ const en: UiStrings = {
     emptyTitle: 'This menu is empty.',
     emptyBody: 'Ask the bar for a new code.',
     showToBar: 'Show this to the bar',
-    backToMenu: 'Back to the menu',
+    backToMenu: 'Menu',
+  },
+  update: {
+    title: 'New version available',
+    body: 'Refresh to load the latest Barkaart.',
+    action: 'Refresh',
+    busy: 'Refreshing…',
   },
   titles: {
     discover: 'Discover · Barkaart',
