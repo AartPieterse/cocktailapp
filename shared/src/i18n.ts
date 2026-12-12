@@ -32,6 +32,13 @@ export const LOCALE_SHORT: Record<Locale, string> = {
   en: 'EN',
 };
 
+/** One step of the manual install on iOS: `lead`, then the button's name in bold, then `tail`. */
+export interface InstallStep {
+  lead: string;
+  label: string;
+  tail: string;
+}
+
 /** The full shape of the UI string table. Both apps consume the same keys. */
 export interface UiStrings {
   /** Brand + generic words reused across screens. */
@@ -408,6 +415,39 @@ export interface UiStrings {
     action: string;
     busy: string;
   };
+  /** The sheet that offers to put the app on a phone's home screen. */
+  install: {
+    title: string;
+    body: string;
+    install: string;
+    notNow: string;
+    gotIt: string;
+    /** iOS has no install API, so the sheet lists Safari's own steps, named as iOS names them. */
+    iosShare: InstallStep;
+    iosAddToHome: InstallStep;
+    iosConfirm: InstallStep;
+  };
+  /** The optional account screen (only when accounts are switched on). */
+  account: {
+    signedIn: string;
+    syncing: string;
+    logout: string;
+    deleteAccount: string;
+    login: string;
+    register: string;
+    intro: string;
+    email: string;
+    emailInvalid: string;
+    password: string;
+    passwordTooShort: string;
+    toRegister: string;
+    toLogin: string;
+    signedInToast: string;
+    signedOutToast: string;
+    deleteMessage: string;
+    deleteConfirm: string;
+    deleted: string;
+  };
   /** Browser tab / screen titles. */
   titles: {
     discover: string;
@@ -767,6 +807,38 @@ const nl: UiStrings = {
     action: 'Vernieuwen',
     busy: 'Bezig…',
   },
+  install: {
+    title: 'Installeer Barkaart',
+    body: 'Zet Barkaart op je beginscherm: snel te openen en werkt offline.',
+    install: 'Installeren',
+    notNow: 'Niet nu',
+    gotIt: 'Begrepen',
+    iosShare: { lead: 'Tik op', label: 'Delen', tail: 'onderin je scherm.' },
+    iosAddToHome: { lead: 'Kies', label: 'Zet op beginscherm', tail: '.' },
+    iosConfirm: { lead: 'Tik op', label: 'Voeg toe', tail: '. Klaar.' },
+  },
+  account: {
+    signedIn: 'Ingelogd',
+    syncing: 'Je bar en favorieten synchroniseren over je apparaten.',
+    logout: 'Uitloggen',
+    deleteAccount: 'Account verwijderen',
+    login: 'Inloggen',
+    register: 'Account aanmaken',
+    intro:
+      'Sla je bar en favorieten op en synchroniseer ze over je apparaten. Optioneel: de app werkt ook zonder account.',
+    email: 'E-mailadres',
+    emailInvalid: 'Voer een geldig e-mailadres in.',
+    password: 'Wachtwoord',
+    passwordTooShort: 'Minstens 8 tekens.',
+    toRegister: 'Nog geen account? Maak er een aan',
+    toLogin: 'Al een account? Log in',
+    signedInToast: 'Je bent ingelogd. Synchroniseren gestart.',
+    signedOutToast: 'Uitgelogd. Je bar blijft op dit apparaat bewaard.',
+    deleteMessage:
+      'Weet je zeker dat je je account en alle gesynchroniseerde gegevens definitief wilt verwijderen? Dit kan niet ongedaan worden gemaakt.',
+    deleteConfirm: 'Verwijderen',
+    deleted: 'Account verwijderd.',
+  },
   titles: {
     discover: 'Ontdek · Barkaart',
     buildBar: 'Stel je bar samen · Barkaart',
@@ -1117,6 +1189,38 @@ const en: UiStrings = {
     body: 'Refresh to load the latest Barkaart.',
     action: 'Refresh',
     busy: 'Refreshing…',
+  },
+  install: {
+    title: 'Install Barkaart',
+    body: 'Put Barkaart on your home screen: quick to open and works offline.',
+    install: 'Install',
+    notNow: 'Not now',
+    gotIt: 'Got it',
+    iosShare: { lead: 'Tap', label: 'Share', tail: 'at the bottom of your screen.' },
+    iosAddToHome: { lead: 'Choose', label: 'Add to Home Screen', tail: '.' },
+    iosConfirm: { lead: 'Tap', label: 'Add', tail: '. Done.' },
+  },
+  account: {
+    signedIn: 'Logged in',
+    syncing: 'Your bar and favorites sync across your devices.',
+    logout: 'Log out',
+    deleteAccount: 'Delete account',
+    login: 'Log in',
+    register: 'Create account',
+    intro:
+      'Save your bar and favorites and sync them across your devices. Optional: the app also works without an account.',
+    email: 'Email address',
+    emailInvalid: 'Enter a valid email address.',
+    password: 'Password',
+    passwordTooShort: 'At least 8 characters.',
+    toRegister: 'No account yet? Create one',
+    toLogin: 'Already have an account? Log in',
+    signedInToast: 'You are logged in. Syncing has started.',
+    signedOutToast: 'Logged out. Your bar stays saved on this device.',
+    deleteMessage:
+      'Are you sure you want to permanently delete your account and all synced data? This cannot be undone.',
+    deleteConfirm: 'Delete',
+    deleted: 'Account deleted.',
   },
   titles: {
     discover: 'Discover · Barkaart',
