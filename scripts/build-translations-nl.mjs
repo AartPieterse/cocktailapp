@@ -18,14 +18,20 @@
  *     Every emitted key is checked against the built catalog and an unknown one FAILS the run —
  *     a silent skip here is exactly how a hand-written Dutch variation string went missing before.
  *
- * Re-run after editing translations-nl-ingredients.mjs or seed-data.mjs, then rebuild the
- * catalog. Usage:
+ *   - each recipe line's `call` and `note` wording comes from scripts/translations-nl-lines.mjs,
+ *     keyed by the canonical string (lines have no id of their own), and is emitted as `calls` and
+ *     `lineNotes`. Only texts some line in the built catalog actually uses are emitted; coverage is
+ *     enforced by validate-seed.mjs rule 20.
+ *
+ * Re-run after editing translations-nl-ingredients.mjs, translations-nl-lines.mjs or seed-data.mjs,
+ * then rebuild the catalog. Usage:
  *   node scripts/build-translations-nl.mjs            # write scripts/translations-nl.json
  *   node scripts/build-translations-nl.mjs --check    # exit 1 if the file on disk is stale
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NL_CALLS, NL_LINE_NOTES } from './translations-nl-lines.mjs';
 import { NL_INGREDIENTS } from './translations-nl-ingredients.mjs';
 import { resolveDutchCocktails } from './translations-nl-text.mjs';
 
@@ -57,7 +63,26 @@ if (keyErrors.length) {
   process.exit(1);
 }
 
-const out = { ingredients, cocktails };
+// Line calls and notes: the Dutch wording for every canonical text a line in the built catalog uses,
+// in the authored order of translations-nl-lines.mjs (deterministic, independent of ICU collation).
+function lineTexts(field, glossary) {
+  const used = new Set(
+    catalog.cocktails.flatMap((c) => c.ingredients.map((l) => l[field]).filter(Boolean)),
+  );
+  const emitted = {};
+  for (const [text, dutch] of Object.entries(glossary)) {
+    if (used.has(text) && dutch) emitted[text] = dutch;
+  }
+  const missingTexts = [...used].filter((text) => !Object.hasOwn(emitted, text));
+  if (missingTexts.length) {
+    console.warn(`  ⚠ no NL wording for ${field}(s): ${missingTexts.map((t) => `"${t}"`).join(', ')}`);
+  }
+  return { emitted, used: used.size };
+}
+const calls = lineTexts('call', NL_CALLS);
+const lineNotes = lineTexts('note', NL_LINE_NOTES);
+
+const out = { ingredients, cocktails, calls: calls.emitted, lineNotes: lineNotes.emitted };
 const target = join(here, 'translations-nl.json');
 const rendered = JSON.stringify(out, null, 2) + '\n';
 
@@ -83,3 +108,5 @@ console.log(
   `  cocktails:   ${stats.curated + stats.supplement}/${catalog.cocktails.length} with Dutch text ` +
     `(${stats.curated} curated + ${stats.supplement} supplement; rest fall back to English)`,
 );
+console.log(`  calls:       ${Object.keys(calls.emitted).length}/${calls.used} translated`);
+console.log(`  line notes:  ${Object.keys(lineNotes.emitted).length}/${lineNotes.used} translated`);

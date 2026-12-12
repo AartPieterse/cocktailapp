@@ -20,7 +20,8 @@ export interface CocktailIngredient {
   name: string;
   /**
    * The recipe's verbatim wording for this line ("London Dry Gin", "Sugar Syrup"). The detail screen
-   * shows `call ?? name`; matching still happens on the base `ingredientId`.
+   * shows `call ?? name`; matching still happens on the base `ingredientId`. In Dutch the wording
+   * comes from the overlay's `calls`, keyed by this canonical string (`applyCatalogTranslations`).
    */
   call?: string;
   /** Amount the recipe calls for. Optional — top-up / decorative lines carry no number. */
@@ -28,7 +29,10 @@ export interface CocktailIngredient {
   /** Upper bound for an authored range ("6–8 ml"); `amount` holds the lower bound. */
   amountMax?: number;
   unit: MeasureUnit;
-  /** Optional note, e.g. "vers geperst" or "goed gekoeld". */
+  /**
+   * Optional note shown after the line, in the canonical English ("Chilled", "thinly sliced"). In
+   * Dutch it comes from the overlay's `lineNotes`, keyed by this canonical string.
+   */
   note?: string;
   /** If true, the line is optional / to taste and doesn't count against "makeable". */
   optional?: boolean;

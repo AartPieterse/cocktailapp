@@ -77,13 +77,14 @@ Catalog authoring routes (`add`, `:id/edit`) exist **only in dev** — they are 
     **no live backend** in production; the static services throw the localized `errors.readOnly`
     message (*"De catalogus is alleen-lezen in deze omgeving."* / *"The catalog is read-only in this
     environment."*) if a write is attempted.
-- **The Dutch overlay is incomplete.** `public/catalog.nl.json` covers noticeably fewer ingredients and
-  cocktails than `public/catalog.json` — compare the two files themselves (both are keyed objects, not
-  arrays) rather than trusting a count written down here. The fallback is **per entry**, not
-  all-or-nothing: `applyCatalogTranslations` discards the overlay wholesale only when the two `version`
-  strings differ, so every entry without a translation silently keeps its English name in the Dutch UI.
-  Close the gap with the root `npm run build:translations` (`scripts/build-translations-nl.mjs`) and
-  commit the regenerated file.
+- **The Dutch overlay covers the whole catalog, and the build keeps it that way.** `public/catalog.nl.json`
+  is generated, so never hand-edit it: the root `npm run validate:seed` fails when a base, a cocktail
+  field, or a recipe line's call or note has no Dutch, and CI fails when the generated files are
+  stale. The fallback is still **per entry**, not all-or-nothing: `applyCatalogTranslations` discards
+  the overlay wholesale only when the two `version` strings differ, so anything that did lack Dutch
+  would silently keep its English text. Author Dutch in the root `scripts/` sources (see the
+  Localization section of `docs/data-model.md`), then run `npm run build:catalog`,
+  `npm run build:translations` and `npm run build:catalog` again, and commit the regenerated files.
 - `src/index.html` **preloads both catalog files**, so adding a third locale overlay means adding a
   third preload there too.
 

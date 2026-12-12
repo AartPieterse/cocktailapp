@@ -23,6 +23,7 @@
  *  17. a base with no Dutch display name (the overlay must never fall back to English);
  *  18. a cocktail whose Dutch text doesn't cover what the English catalog actually shows.
  *  19. an `exact` line that is not `true`, or sits on a base no substitute can reach.
+ *  20. a recipe line whose `call` or `note` has no Dutch entry (warns on an entry no line uses).
  *
  * Usage: node scripts/validate-seed.mjs   (or: npm run validate:seed)
  */
@@ -31,6 +32,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import shared from '@cocktailapp/shared';
+import { NL_CALLS, NL_LINE_NOTES } from './translations-nl-lines.mjs';
 import { NL_INGREDIENTS } from './translations-nl-ingredients.mjs';
 import { resolveDutchCocktails } from './translations-nl-text.mjs';
 
@@ -462,6 +464,49 @@ if (builtCocktails) {
         `the missing fields in scripts/seed-data.mjs (curated) or ` +
         `scripts/translations-nl-cocktails.json (everything else): ${gaps.join('; ')}`,
     );
+  }
+}
+
+// ── 20: Dutch line calls and notes: the rest of the overlay ──────────────────
+// Every recipe line shows `call ?? name`, then `· note`. Rule 17 makes `name` Dutch; a line that
+// also carries a `call` shows that instead, and a `note` sits right beside it, so without this rule
+// a Dutch recipe reads "Sugar Syrup" or "· Chilled" next to Dutch instructions. The overlay keys
+// both by their canonical text (a line has no id of its own), so editing either in the seed orphans
+// its Dutch entry: that is exactly the case this rule catches.
+//
+// Like rule 17 it counts ENTRIES, never differences: Campari and Cointreau stay Campari and
+// Cointreau. It reads the built lines, so it gates the wording that actually ships.
+if (builtCocktails) {
+  for (const [field, glossary, name] of [
+    ['call', NL_CALLS, 'NL_CALLS'],
+    ['note', NL_LINE_NOTES, 'NL_LINE_NOTES'],
+  ]) {
+    const used = new Map();
+    for (const c of builtCocktails) {
+      for (const line of c.ingredients) {
+        const text = line[field];
+        if (!text) continue;
+        if (!used.has(text)) used.set(text, []);
+        used.get(text).push(c.id);
+      }
+    }
+    const untranslated = [...used]
+      .filter(([text]) => !Object.hasOwn(glossary, text) || !glossary[text]?.trim())
+      .map(([text, ids]) => `"${text}" (${ids.join(', ')})`);
+    if (untranslated.length) {
+      fail(
+        `${untranslated.length} recipe line ${field}(s) have no Dutch wording. Add them to ` +
+          `${name} in scripts/translations-nl-lines.mjs, keyed by the English ${field} verbatim ` +
+          `(a brand may repeat the English, but the entry has to exist): ${untranslated.join(', ')}`,
+      );
+    }
+    const stale = Object.keys(glossary).filter((text) => !used.has(text));
+    if (stale.length) {
+      warn(
+        `${stale.length} Dutch ${field}(s) in ${name} (translations-nl-lines.mjs) match no recipe ` +
+          `line any more (was the English edited?): ${stale.map((t) => `"${t}"`).join(', ')}`,
+      );
+    }
   }
 }
 
