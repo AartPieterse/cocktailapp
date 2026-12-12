@@ -40,6 +40,8 @@ import { LanguageService } from '../language.service';
     .bar {
       display: none;
     }
+    /* Its height (64px plus the safe area) is --tab-bar-h in styles.scss: what parks above it
+       reads that, so change both together. */
     @media (max-width: 780px) {
       .bar {
         position: fixed;

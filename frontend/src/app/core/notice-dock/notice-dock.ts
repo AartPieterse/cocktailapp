@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Toast } from '../toast/toast';
 import { UpdatePrompt } from '../update-prompt/update-prompt';
+import { DockClearance } from './dock-clearance';
 
 /**
  * The one spot at the bottom of the screen where the app speaks up: the toast and the update
@@ -9,10 +10,17 @@ import { UpdatePrompt } from '../update-prompt/update-prompt';
  * Fixed bottom-centre, clear of the bottom tab bar on a phone. The update prompt sits lowest
  * because it stays until it is acted on; a toast comes and goes above it without moving it. Each
  * child is `display: contents`, so one that shows nothing takes no room and leaves no gap.
+ *
+ * A page with its own action row at the bottom (the wizard's "Volgende", the guest-menu count)
+ * marks it with `appKeepDockClear`. While that row sits low on the screen, `--dock-rise` says how
+ * far up it reaches and the dock parks 14px above it instead of on it.
  */
 @Component({
   selector: 'app-notice-dock',
   imports: [Toast, UpdatePrompt],
+  host: {
+    '[style.--dock-rise]': 'clearance.rise() + "px"',
+  },
   template: `
     <app-toast />
     <app-update-prompt />
@@ -21,7 +29,7 @@ import { UpdatePrompt } from '../update-prompt/update-prompt';
     :host {
       position: fixed;
       left: 50%;
-      bottom: 34px;
+      bottom: max(34px, calc(var(--dock-rise, 0px) + 14px));
       z-index: 60;
       transform: translateX(-50%);
       display: flex;
@@ -32,11 +40,17 @@ import { UpdatePrompt } from '../update-prompt/update-prompt';
       max-width: calc(100vw - 32px);
       pointer-events: none;
     }
+    /* 14px above the tab bar, or above a page's own row when that is higher. */
     @media (max-width: 780px) {
       :host {
-        bottom: calc(78px + env(safe-area-inset-bottom));
+        bottom: max(
+          calc(var(--tab-bar-h) + 14px + env(safe-area-inset-bottom)),
+          calc(var(--dock-rise, 0px) + 14px)
+        );
       }
     }
   `,
 })
-export class NoticeDock {}
+export class NoticeDock {
+  protected readonly clearance = inject(DockClearance);
+}
