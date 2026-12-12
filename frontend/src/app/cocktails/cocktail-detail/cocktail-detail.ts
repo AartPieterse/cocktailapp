@@ -235,9 +235,16 @@ import { environment } from '../../../environments/environment';
                       @if (i.optional) { <em class="opt">{{ lang.t().detail.optional }}</em> }
                     </div>
                     @if (covers()[n]) {
-                      <span class="in-kast">{{ lang.t().detail.inBar }}</span>
+                      <!-- The same check as a recipe line: status is an icon, the words are its label. -->
+                      <mat-icon
+                        class="in-kast"
+                        role="img"
+                        aria-hidden="false"
+                        [attr.aria-label]="viaText(n) ?? lang.t().detail.inBar"
+                        [matTooltip]="viaText(n) ?? lang.t().detail.inBar"
+                      >check</mat-icon>
                     } @else {
-                      <button class="add-line no-print" (click)="add(i)">{{ lang.t().detail.add }}</button>
+                      <button class="add-line hit no-print" type="button" (click)="add(i)">{{ lang.t().detail.add }}</button>
                     }
                   </div>
                   }
