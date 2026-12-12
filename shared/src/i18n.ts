@@ -136,6 +136,8 @@ export interface UiStrings {
     noMethod: string;
     notFound: string;
     allLessons: string;
+    /** Heading over the way into the families, under the lessons on the Techniek page. */
+    familiesHeading: string;
   };
   /**
    * Structural families — the template underneath a drink (sour, highball, spirit-forward…). One
@@ -563,6 +565,7 @@ const nl: UiStrings = {
     noMethod: 'Geldt voor elk recept',
     notFound: 'Deze les bestaat niet.',
     allLessons: 'Alle lessen',
+    familiesHeading: 'De vorm van een drankje',
   },
   family: {
     eyebrow: 'De vorm',
@@ -947,6 +950,7 @@ const en: UiStrings = {
     noMethod: 'Applies to every recipe',
     notFound: 'No such lesson.',
     allLessons: 'All lessons',
+    familiesHeading: 'The shape of a drink',
   },
   family: {
     eyebrow: 'The shape',

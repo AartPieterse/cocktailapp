@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import type { Cocktail } from '@cocktailapp/shared';
+import { type Cocktail, DRINK_FAMILIES, DRINK_FAMILY_LABELS } from '@cocktailapp/shared';
 import { catchError, of } from 'rxjs';
 import { LanguageService } from '../core/language.service';
 import { CocktailService } from '../services/cocktail.service';
@@ -12,6 +12,10 @@ import { TECHNIQUES } from './techniques';
  *
  * The four lessons keyed to a `method` show how many recipes use them; ice and garnish carry no
  * count because they are not a method, which is the honest cost of teaching them anyway.
+ *
+ * Under the lessons sits the way into the families. Nothing else in the main navigation leads
+ * there, and the families are what the techniques build, so this tab owns them: it stays lit on
+ * a family page (see NavTab).
  */
 @Component({
   selector: 'app-technique-list',
@@ -38,6 +42,16 @@ import { TECHNIQUES } from './techniques';
           </a>
         }
       </div>
+
+      <!-- Not a seventh lesson but the next step after them: the shapes the techniques build. -->
+      <section class="next">
+        <h2>{{ lang.t().technique.familiesHeading }}</h2>
+        <a class="card" routerLink="/families">
+          <h3>{{ lang.t().family.title }}</h3>
+          <p class="sub">{{ lang.t().family.intro }}</p>
+          <span class="count">{{ familyNames() }}</span>
+        </a>
+      </section>
     </div>
   `,
   styles: `
@@ -81,9 +95,18 @@ import { TECHNIQUES } from './techniques';
       box-shadow: var(--shadow);
       color: inherit;
     }
-    .card h2 {
+    .card h2,
+    .card h3 {
       font-size: 1.5rem;
       margin: 0;
+    }
+    /* The same section heading as on a lesson page ("Recepten waarin je dit gebruikt"). */
+    .next {
+      margin-top: 40px;
+    }
+    .next h2 {
+      font-size: 1.3rem;
+      margin: 0 0 18px;
     }
     .sub {
       margin: 0;
@@ -114,6 +137,12 @@ export class TechniqueList {
     this.cocktailService.getAll().pipe(catchError(() => of<Cocktail[]>([]))),
     { initialValue: [] as Cocktail[] },
   );
+
+  /** "Sour · Stevig · Highball · …": what the families card leads to, in the families' own order. */
+  protected readonly familyNames = computed(() => {
+    const labels = DRINK_FAMILY_LABELS[this.lang.locale()];
+    return DRINK_FAMILIES.map((f) => labels[f]).join(' · ');
+  });
 
   protected readonly lessons = computed(() => {
     const locale = this.lang.locale();
