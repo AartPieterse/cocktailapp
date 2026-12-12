@@ -17,6 +17,7 @@ import {
   type DrinkFamily,
   DRINK_FAMILY_INTRO,
   DRINK_FAMILY_RATIO,
+  formatAmountRange,
   GLASSWARE_LABELS,
   isVolumeUnit,
   type Ingredient,
@@ -34,6 +35,7 @@ import { FavoritesService } from '../../core/favorites.service';
 import { UnitPreferenceService } from '../../core/unit-preference.service';
 import { CocktailService } from '../../services/cocktail.service';
 import { IngredientService } from '../../services/ingredient.service';
+import { BackLink } from '../../shared/back-link/back-link';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { GlassArt } from '../../shared/glass-art/glass-art';
 import { IngredientGlyph } from '../../shared/ingredient-glyph/ingredient-glyph';
@@ -43,7 +45,15 @@ import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-cocktail-detail',
-  imports: [RouterLink, MatButtonModule, MatIconModule, MatTooltipModule, GlassArt, IngredientGlyph],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    MatTooltipModule,
+    BackLink,
+    GlassArt,
+    IngredientGlyph,
+  ],
   template: `
     @if (loading()) {
       <div class="wrap">
@@ -56,7 +66,7 @@ import { environment } from '../../../environments/environment';
     } @else if (cocktail(); as c) {
       <div class="page">
         <div class="topbar no-print">
-          <button class="back" (click)="back()">{{ lang.t().detail.back }}</button>
+          <button appBackLink type="button" (click)="back()">{{ lang.t().detail.back }}</button>
           <div class="actions">
             <!-- A variation has no id of its own to store, so it cannot be a favourite. -->
             @if (!activeVariation()) {
@@ -115,7 +125,7 @@ import { environment } from '../../../environments/environment';
           <div class="detail">
             <h1>{{ c.name }}</h1>
             @if (activeVariation() && base(); as parent) {
-              <a class="variation-of" [routerLink]="['/cocktails', parent.id]">
+              <a class="variation-of hit" [routerLink]="['/cocktails', parent.id]">
                 {{ lang.t().common.variationOf(parent.name) }}
               </a>
             }
@@ -152,15 +162,30 @@ import { environment } from '../../../environments/environment';
             <div class="sec-label">{{ lang.t().detail.ingredients }}</div>
             <div class="lines">
               <div class="controls no-print">
-                <div class="servings">
-                  <button (click)="stepServings(-1)" [disabled]="servings() <= 1" [attr.aria-label]="lang.t().detail.less">–</button>
-                  <span>{{ lang.t().detail.glasses(servings()) }}</span>
-                  <button (click)="stepServings(1)" [attr.aria-label]="lang.t().detail.more">+</button>
+                <div class="servings" role="group" [attr.aria-label]="lang.t().detail.servings">
+                  <button
+                    type="button"
+                    (click)="stepServings(-1)"
+                    [disabled]="servings() <= 1"
+                    [attr.aria-label]="lang.t().detail.less"
+                  >
+                    <mat-icon aria-hidden="true">remove</mat-icon>
+                  </button>
+                  <span aria-live="polite">{{ lang.t().detail.glasses(servings()) }}</span>
+                  <button
+                    type="button"
+                    (click)="stepServings(1)"
+                    [disabled]="servings() >= maxServings"
+                    [attr.aria-label]="lang.t().detail.more"
+                  >
+                    <mat-icon aria-hidden="true">add</mat-icon>
+                  </button>
                 </div>
                 @if (hasVolume()) {
                   <div class="unit-toggle" role="group" [attr.aria-label]="lang.t().form.unit">
                     @for (u of unitOptions; track u) {
                       <button
+                        type="button"
                         [class.on]="unit() === u"
                         [attr.aria-pressed]="unit() === u"
                         (click)="setUnit(u)"
@@ -182,14 +207,17 @@ import { environment } from '../../../environments/environment';
                     @if (viaText(n); as via) { <span class="via">{{ via }}</span> }
                   </div>
                   @if (covers()[n]) {
+                    <!-- aria-hidden="false": MatIcon hides every icon by default, which would hide
+                         this one's label too. -->
                     <mat-icon
                       class="in-kast"
                       role="img"
+                      aria-hidden="false"
                       [attr.aria-label]="viaText(n) ?? lang.t().detail.inBar"
                       [matTooltip]="viaText(n) ?? lang.t().detail.inBar"
                     >check</mat-icon>
                   } @else if (!i.optional) {
-                    <button class="add-line no-print" (click)="add(i)">{{ lang.t().detail.add }}</button>
+                    <button class="add-line hit no-print" type="button" (click)="add(i)">{{ lang.t().detail.add }}</button>
                   }
                 </div>
               }
@@ -237,9 +265,9 @@ import { environment } from '../../../environments/environment';
                     <div class="v-head">
                       <span class="v-name">{{ v.name }}</span>
                       @if (v.makesCocktailId) {
-                        <a class="v-link" [routerLink]="['/cocktails', v.makesCocktailId]">{{ lang.t().detail.viewRecipe }}</a>
+                        <a class="v-link hit" [routerLink]="['/cocktails', v.makesCocktailId]">{{ lang.t().detail.viewRecipe }}</a>
                       } @else if (v.swaps?.length) {
-                        <a class="v-link" [routerLink]="['/cocktails', c.id]" [queryParams]="{ variation: v.key }">{{ lang.t().detail.viewRecipe }}</a>
+                        <a class="v-link hit" [routerLink]="['/cocktails', c.id]" [queryParams]="{ variation: v.key }">{{ lang.t().detail.viewRecipe }}</a>
                       }
                     </div>
                     @if (v.swaps?.length) {
@@ -271,7 +299,7 @@ import { environment } from '../../../environments/environment';
   `,
   styles: `
     .page {
-      padding-top: 28px;
+      padding-top: 24px;
       animation: rise 0.45s ease both;
     }
     /* Back on the left, the page's own actions on the right: one row, nothing under the picture. */
@@ -289,8 +317,8 @@ import { environment } from '../../../environments/environment';
     .icon-btn {
       display: grid;
       place-items: center;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border: none;
       border-radius: 999px;
       background: none;
@@ -302,17 +330,6 @@ import { environment } from '../../../environments/environment';
       color: var(--ink);
     }
     .icon-btn.on {
-      color: var(--accent);
-    }
-    .back {
-      background: none;
-      border: none;
-      font: 600 0.875rem var(--font-body);
-      color: var(--muted);
-      cursor: pointer;
-      padding: 6px 0;
-    }
-    .back:hover {
       color: var(--accent);
     }
     .wrap {
@@ -421,9 +438,11 @@ import { environment } from '../../../environments/environment';
     .family {
       display: flex;
       align-items: baseline;
+      align-content: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 6px 16px;
+      min-height: 44px;
       margin-top: 18px;
       max-width: 520px;
       padding: 12px 16px;
@@ -444,6 +463,10 @@ import { environment } from '../../../environments/environment';
       white-space: nowrap;
     }
     .add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
       background: var(--accent);
       border: none;
       color: #fff;
@@ -472,14 +495,17 @@ import { environment } from '../../../environments/environment';
       gap: 10px;
       margin: 4px 0 8px;
     }
+    /* The stepper and the unit switch: every button a full 44px, so the pills are 46px tall. */
     .servings {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
       border: 1px solid var(--hairline);
       border-radius: var(--radius-pill);
-      padding: 4px 10px;
       font: 600 0.813rem var(--font-body);
+    }
+    .servings span {
+      min-width: 5.5em;
+      text-align: center;
     }
     .unit-toggle {
       display: inline-flex;
@@ -488,11 +514,13 @@ import { environment } from '../../../environments/environment';
       overflow: hidden;
     }
     .unit-toggle button {
+      min-width: 44px;
+      min-height: 44px;
       border: none;
       background: none;
       color: var(--muted);
       font: 600 0.813rem var(--font-body);
-      padding: 6px 13px;
+      padding: 0 13px;
       cursor: pointer;
       line-height: 1.4;
     }
@@ -579,16 +607,28 @@ import { environment } from '../../../environments/environment';
       color: var(--muted);
     }
     .servings button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
       border: none;
+      border-radius: 50%;
       background: none;
       color: var(--accent);
-      font-size: 1.1rem;
       cursor: pointer;
-      line-height: 1;
+    }
+    .servings button:hover:not(:disabled) {
+      background: var(--accent-soft);
     }
     .servings button:disabled {
       color: var(--faint);
       cursor: default;
+    }
+    .servings mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
     }
     .line {
       display: flex;
@@ -791,6 +831,8 @@ export class CocktailDetail {
   readonly base = signal<Cocktail | null>(null);
   readonly loading = signal(true);
   readonly servings = signal(1);
+  /** The servings stepper's upper limit; the plus button turns off there. */
+  protected readonly maxServings = 20;
   private readonly ingredients = signal<Ingredient[]>([]);
 
   /** Base id → display name, so variation swaps read in the display language (translated catalog). */
@@ -954,20 +996,22 @@ export class CocktailDetail {
     this.favorites.toggle(c.id);
   }
 
+  /**
+   * The line's amount for the chosen servings and unit, written the way the display language writes
+   * numbers ("0,5" in Dutch, "0.5" in English). The screen and the print view both read this.
+   */
   scaled(i: CocktailIngredient): string {
     if (i.amount === undefined) return '';
     const base = this.cocktail()?.servings ?? 1;
     const factor = this.servings() / base;
     const target = this.unit();
     const conv = (n: number): number => convertMeasure(n * factor, i.unit, target).amount;
-    const fmt = (n: number): string => Number(n.toFixed(2)).toString().replace('.', ',');
-    return i.amountMax !== undefined
-      ? `${fmt(conv(i.amount))}–${fmt(conv(i.amountMax))}`
-      : fmt(conv(i.amount));
+    const max = i.amountMax === undefined ? undefined : conv(i.amountMax);
+    return formatAmountRange(conv(i.amount), max, this.lang.locale());
   }
 
   stepServings(delta: number): void {
-    this.servings.update((v) => Math.max(1, Math.min(20, v + delta)));
+    this.servings.update((v) => Math.max(1, Math.min(this.maxServings, v + delta)));
   }
 
   print(): void {
